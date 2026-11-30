@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Silong · Role preview</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f7f8f4;
+      --white: #fff;
+      --ink: #17312b;
+      --muted: #50655e;
+      --accent: #006b57;
+      --soft: #e2f0e8;
+      --line: #d7e3db;
+      --warm: #f3e9ce;
+      --danger-bg: #fbe4e2;
+      --danger-ink: #9c2b23;
+      --danger-line: #ebc2be;
+      --radius: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    h1, h2, h3, p { margin: 0; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid #258d76;
+      outline-offset: 3px;
+    }
+    svg { width: 21px; height: 21px; flex: none; }
+    .layout {
+      width: min(100% - 52px, 990px);
+      min-height: 100svh;
+      margin: auto;
+      display: grid;
+      grid-template-columns: minmax(230px, 1fr) minmax(360px, 428px);
+      align-items: center;
+      gap: clamp(44px, 11vw, 150px);
+      padding-block: 26px;
+    }
+    .controls { display: grid; gap: 22px; max-width: 285px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 850; letter-spacing: -.07em; }
+    .brand-icon { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 11px; background: var(--accent); color: white; }
+    .brand-icon svg { width: 19px; height: 19px; }
+    .controls h1 { font-size: clamp(37px, 5vw, 63px); letter-spacing: -.075em; line-height: .98; text-wrap: balance; }
+    .roles { display: grid; gap: 6px; padding: 5px; border: 1px solid var(--line); border-radius: 15px; background: var(--white); }
+    .role { display: flex; align-items: center; gap: 10px; padding: 11px 12px; min-height: 46px; border: 0; border-radius: 10px; background: transparent; font-weight: 720; text-align: start; }
+    .role:hover { background: var(--canvas); }
+    .role[aria-pressed="true"] { color: var(--white); background: var(--accent); }
+    .role svg { width: 18px; height: 18px; }
+    .sample { color: var(--muted); font-size: 12px; }
+    .phone {
+      position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+      height: min(770px, calc(100svh - 52px)); min-height: 540px;
+      background: var(--canvas); border: 1px solid #cedbd3; border-radius: 34px; overflow: hidden;
+      box-shadow: 0 20px 58px #17312b16, 0 4px 12px #17312b0b;
+    }
+    .phone-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 10px; gap: 8px; z-index: 5; background: var(--canvas); }
+    .phone-header .brand { font-size: 23px; }
+    .phone-header .brand-icon { width: 31px; height: 31px; border-radius: 9px; }
+    .phone-header .brand-icon svg { width: 16px; height: 16px; }
+    #role-context { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .screen { position: relative; overflow: auto; padding: 7px 19px 18px; scrollbar-width: thin; }
+    .screen.map-mode { padding: 0; overflow: hidden; }
+    .screen-content { display: grid; gap: 14px; }
+    .screen.map-mode .screen-content { display: block; height: 100%; }
+    .phone h2 { font-size: 32px; letter-spacing: -.06em; line-height: 1.06; text-wrap: balance; }
+    .phone h3 { letter-spacing: -.03em; font-size: 17px; }
+    .intro, .section { display: grid; gap: 9px; }
+    .intro p, .panel p, .muted, .subtle { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .title-row, .row, .list-row, .actions, .detail-top { display: flex; align-items: center; gap: 10px; }
+    .title-row, .list-row, .detail-top { justify-content: space-between; }
+    .title-row > :first-child, .list-row > :first-child { min-width: 0; }
+    .icon-button { display: inline-grid; place-items: center; width: 42px; height: 42px; flex: none; border: 1px solid var(--line); border-radius: 13px; background: var(--white); color: var(--accent); }
+    .icon-button.back { background: transparent; border: 0; color: var(--ink); margin-inline-start: -9px; }
+    .edit-btn {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 12px;
+      border: 1px solid var(--line); border-radius: 12px; background: var(--white);
+      color: var(--accent); font-size: 13px; font-weight: 720;
+    }
+    .edit-btn svg { width: 15px; height: 15px; }
+    .cover, .panel, .list-row, .user-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+    .cover { display: block; width: 100%; padding: 0; overflow: hidden; text-align: start; }
+    .cover img, .detail-photo { display: block; width: 100%; height: clamp(135px, 22vh, 196px); object-fit: cover; }
+    .detail-photo { border-radius: var(--radius); }
+    .cover-body { display: grid; gap: 3px; padding: 11px 13px; }
+    .cover strong, .list-row strong, .user-card strong { font-weight: 780; }
+    .price { color: var(--accent); font-weight: 780; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .list-row { width: 100%; padding: 9px; text-align: start; }
+    .list-row .row { align-items: center; }
+    .list-row .description, .user-card .description { display: grid; gap: 3px; min-width: 0; }
+    .list-row img { width: 62px; height: 58px; object-fit: cover; border-radius: 11px; display: block; flex: none; }
+    .list-row svg { width: 17px; height: 17px; color: var(--muted); }
+    .panel { display: grid; gap: 10px; padding: 14px; }
+    .muted { display: block; }
+    .field { display: grid; gap: 5px; font-size: 13px; font-weight: 720; }
+    input, select { width: 100%; padding: 11px; min-height: 44px; border: 1px solid var(--line); border-radius: 11px; background: var(--white); color: var(--ink); }
+    input[type="search"] { padding-inline-start: 34px; }
+    .search { position: relative; }
+    .search svg { position: absolute; width: 16px; height: 16px; left: 11px; bottom: 14px; color: var(--muted); pointer-events: none; }
+    .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .metrics.three { grid-template-columns: repeat(3, 1fr); }
+    .metric { min-height: 82px; align-content: space-between; padding: 12px; }
+    .metric strong { color: var(--accent); font-size: 26px; line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+    .metrics.three .metric { min-height: 74px; }
+    .metrics.three .metric strong { font-size: 23px; }
+    .metric span { color: var(--muted); font-size: 11.5px; line-height: 1.25; }
+    .graph { display: grid; gap: 10px; }
+    .graph-bars { display: grid; height: 92px; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: 9px; border-bottom: 1px solid var(--line); }
+    .bar { min-height: 6px; border-radius: 5px 5px 0 0; background: var(--soft); }
+    .bar:last-child { background: var(--accent); }
+    .graph-labels { display: grid; grid-template-columns: repeat(7, 1fr); gap: 9px; text-align: center; color: var(--muted); font-size: 11px; }
+    .stacked-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--canvas); gap: 2px; }
+    .stacked-seg { height: 100%; min-width: 6px; }
+    .stacked-seg.pub { background: var(--accent); }
+    .stacked-seg.rev { background: #d69e2e; }
+    .stacked-seg.draft { background: #8fa69d; }
+    .stacked-seg.off { background: #c5483f; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 11.5px; color: var(--muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+    .hbar-list { display: grid; gap: 8px; }
+    .hbar-row { display: grid; gap: 4px; font-size: 12px; }
+    .hbar-head { display: flex; justify-content: space-between; color: var(--ink); font-weight: 650; }
+    .hbar-head span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .hbar-track { height: 7px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+    .hbar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+    .status { justify-self: start; display: inline-block; padding: 3px 8px; border-radius: 999px; background: var(--soft); color: var(--accent); font-size: 11px; font-weight: 740; }
+    .status.pending { background: var(--warm); color: var(--ink); }
+    .status.danger { background: var(--danger-bg); color: var(--danger-ink); }
+    .actions { align-items: stretch; flex-wrap: wrap; }
+    .action { min-height: 42px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--white); color: var(--accent); font-weight: 720; font-size: 13px; }
+    .action.primary { background: var(--accent); border-color: var(--accent); color: var(--white); }
+    .action.danger { background: #fff7f6; border-color: var(--danger-line); color: var(--danger-ink); }
+    .action.danger-solid { background: var(--danger-ink); border-color: var(--danger-ink); color: var(--white); }
+    .action.compact { min-height: 34px; padding: 5px 10px; font-size: 12px; border-radius: 10px; }
+    .avatar { width: 35px; height: 35px; border-radius: 50%; background: var(--soft); color: var(--accent); display: grid; place-items: center; font-weight: 780; flex: none; font-size: 13px; }
+    .social-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .social-btn {
+      display: inline-grid; place-items: center; width: 34px; height: 34px;
+      border-radius: 10px; border: 1px solid var(--line); background: var(--canvas);
+      color: var(--accent); text-decoration: none;
+    }
+    .social-btn:hover { background: var(--soft); border-color: var(--accent); }
+    .social-btn svg { width: 16px; height: 16px; }
+    .user-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 12px; width: 100%; text-align: start; }
+    .user-card.clickable:hover { border-color: #b7ccc0; background: #fbfcf9; }
+    .user-card.inactive { opacity: .74; background: #f4f6f2; }
+    .user-main { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .admin-listing-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); padding: 10px; display: grid; gap: 10px; }
+    .admin-listing-card.inactive { opacity: .75; background: #f4f6f2; }
+    .admin-listing-top { display: flex; align-items: center; gap: 10px; width: 100%; background: transparent; border: 0; padding: 0; text-align: start; }
+    .admin-listing-top img { width: 58px; height: 54px; object-fit: cover; border-radius: 10px; flex: none; }
+    .admin-listing-top .description { display: grid; gap: 2px; min-width: 0; flex: 1; }
+    .diff-box { display: grid; gap: 6px; padding: 10px 11px; border-radius: 12px; background: var(--canvas); border: 1px solid var(--line); font-size: 12px; }
+    .diff-row { display: grid; gap: 2px; }
+    .diff-old { color: var(--muted); text-decoration: line-through; }
+    .diff-new { color: var(--accent); font-weight: 720; }
+    .toast { font-size: 12px; font-weight: 700; color: var(--accent); }
+    .queue-count { font-size: 17px; font-weight: 780; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+
+    /* ---------- FEATURED CAROUSEL ---------- */
+    .carousel-wrap { display: grid; gap: 9px; min-width: 0; }
+    .carousel {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      cursor: grab;
+    }
+    .carousel:active { cursor: grabbing; }
+    .carousel::-webkit-scrollbar { display: none; }
+    .carousel-slide { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
+    .carousel-slide .cover { height: 100%; }
+    .carousel-dots { display: flex; justify-content: center; align-items: center; gap: 6px; }
+    .carousel-dot {
+      width: 7px;
+      height: 7px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: #c7d5cd;
+      transition: width 180ms ease, background 180ms ease;
+    }
+    .carousel-dot[aria-current="true"] { width: 20px; background: var(--accent); }
+
+    /* ---------- NEARBY MAP & DRAGGABLE SHEET ---------- */
+    .map-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #ecefe3;
+      user-select: none;
+    }
+    .map-viewport {
+      position: absolute;
+      inset: 0;
+      cursor: grab;
+      touch-action: none;
+    }
+    .map-viewport:active { cursor: grabbing; }
+    .map-world {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      width: 680px;
+      height: 680px;
+      margin-left: -340px;
+      margin-top: -340px;
+      transform-origin: center center;
+      transition: transform 180ms ease-out;
+    }
+    .map-world.dragging { transition: none; }
+    .map-bg { width: 100%; height: 100%; display: block; pointer-events: none; }
+    .user-dot {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #1a73e8;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 8px rgba(26, 115, 232, .22), 0 2px 6px rgba(0, 0, 0, .25);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 2px solid var(--white);
+      background: var(--accent);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 780;
+      box-shadow: 0 4px 12px rgba(23, 49, 43, .28);
+      white-space: nowrap;
+      z-index: 4;
+      transition: transform 140ms ease, background 140ms ease;
+    }
+    .map-pin::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      width: 10px;
+      height: 10px;
+      background: inherit;
+      transform: translateX(-50%) rotate(45deg);
+      border-right: 2px solid var(--white);
+      border-bottom: 2px solid var(--white);
+      z-index: -1;
+    }
+    .map-pin.selected {
+      background: var(--ink);
+      transform: translate(-50%, -108%) scale(1.08);
+      z-index: 6;
+    }
+    .map-pin svg { width: 12px; height: 12px; }
+    .map-search-wrap {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 10;
+    }
+    .map-search-wrap input {
+      min-height: 44px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: rgba(255, 255, 255, .96);
+      padding-inline: 38px 14px;
+      box-shadow: 0 6px 18px rgba(23, 49, 43, .14);
+      font-size: 13px;
+    }
+    .map-search-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .map-fab-col {
+      position: absolute;
+      right: 14px;
+      top: 68px;
+      display: grid;
+      gap: 8px;
+      z-index: 10;
+    }
+    .map-fab {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      background: rgba(255, 255, 255, .96);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+      box-shadow: 0 4px 12px rgba(23, 49, 43, .16);
+    }
+    .map-fab svg { width: 17px; height: 17px; }
+    .map-zoom {
+      display: grid;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--ink);
+      background: rgba(255, 255, 255, .96);
+      box-shadow: 0 4px 12px rgba(23, 49, 43, .16);
+    }
+    .map-zoom button {
+      width: 38px;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+    }
+    .map-zoom button:first-child { border-bottom: 1px solid var(--line); }
+
+    .bottom-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 82%;
+      background: var(--canvas);
+      border-top: 1.5px solid var(--ink);
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -10px 30px rgba(23, 49, 43, .16);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      z-index: 12;
+      transition: transform 240ms cubic-bezier(.22, .8, .3, 1);
+      will-change: transform;
+    }
+    .bottom-sheet.dragging { transition: none; }
+    .sheet-handle-zone {
+      padding: 10px 18px 12px;
+      display: grid;
+      gap: 6px;
+      cursor: grab;
+      touch-action: none;
+      border-bottom: 1px solid var(--line);
+      background: var(--canvas);
+      border-radius: 24px 24px 0 0;
+    }
+    .sheet-handle-zone:active { cursor: grabbing; }
+    .sheet-pill {
+      width: 44px;
+      height: 4px;
+      border-radius: 999px;
+      background: #9fb2aa;
+      margin: 0 auto 2px;
+    }
+    .sheet-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sheet-header h3 { font-size: 19px; letter-spacing: -.04em; }
+    .sheet-sub { font-size: 12px; color: var(--muted); }
+    .sheet-body {
+      overflow-y: auto;
+      padding: 12px 16px 18px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      scrollbar-width: thin;
+    }
+    .place-card {
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      background: var(--white);
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .place-card.selected { border-color: var(--accent); background: #f3faf6; }
+    .place-meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+    .place-top { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+    .place-top strong { font-size: 15px; letter-spacing: -.02em; }
+    .place-thumb { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; flex: none; }
+    .place-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+
+    /* ---------- CONFIRMATION MODAL ---------- */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(23, 49, 43, .45);
+      backdrop-filter: blur(2px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 320px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+      box-shadow: 0 20px 44px rgba(23, 49, 43, .28);
+    }
+    .modal-card h3 { font-size: 18px; letter-spacing: -.03em; }
+    .modal-card p { font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
+
+    .nav-area { padding: 8px 19px max(13px, env(safe-area-inset-bottom)); z-index: 15; background: var(--canvas); }
+    .nav {
+      --selected: 0;
+      display: grid; grid-template-columns: repeat(3, 1fr); position: relative;
+      isolation: isolate; padding: 5px; border: 1px solid #00000014; border-radius: 999px; background: var(--white);
+      box-shadow: 0 5px 13px #00000016;
+    }
+    .nav::before {
+      content: ""; position: absolute; z-index: -1; left: 5px; top: 5px; bottom: 5px;
+      width: calc((100% - 10px) / 3); border-radius: 999px; background: var(--accent);
+      transform: translateX(calc(var(--selected) * 100%)); transition: transform 280ms cubic-bezier(.22, .8, .3, 1);
+    }
+    .nav button { min-height: 48px; display: grid; place-items: center; background: transparent; border: 0; border-radius: 999px; transition: color 150ms; }
+    .nav button[aria-selected="true"] { color: var(--white); }
+    @media (max-width: 700px) {
+      .layout { grid-template-columns: 1fr; align-items: start; width: min(100% - 24px, 430px); gap: 11px; padding-block: 12px; }
+      .controls { max-width: none; gap: 8px; }
+      .controls .brand { display: none; }
+      .controls h1 { font-size: 20px; letter-spacing: -.04em; }
+      .roles { grid-template-columns: repeat(3, 1fr); }
+      .role { justify-content: center; padding: 8px 2px; font-size: 13px; min-height: 40px; gap: 5px; }
+      .role svg { width: 15px; height: 15px; }
+      .sample { display: none; }
+      .phone { height: max(480px, calc(100svh - 96px)); min-height: 0; border-radius: 23px; }
+      .phone-header, .nav-area { padding-inline: 12px; }
+      .screen { padding-inline: 12px; }
+      .phone h2 { font-size: 28px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <section class="controls" aria-label="Preview settings">
+      <div class="brand" data-brand></div>
+      <h1>Role preview</h1>
+      <div id="roles" class="roles" aria-label="Switch role"></div>
+      <p class="sample">Sample listings and activity</p>
+    </section>
+    <section class="phone" aria-label="Silong app preview">
+      <header class="phone-header">
+        <div class="brand" data-brand></div>
+        <span id="role-context"></span>
+      </header>
+      <div class="screen" id="screen"></div>
+      <footer class="nav-area"><nav id="nav" class="nav" role="tablist" aria-label="App navigation"></nav></footer>
+      <div id="modal-root"></div>
+    </section>
+  </main>
+  <script>
+    const paths = {
+      home: '<path d="M3 10l9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-8h6v8"/>',
+      search: '<circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/>',
+      map: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/>',
+      chart: '<path d="M4 20h16M7 16v-5m5 5V5m5 11V8"/>',
+      layers: '<path d="m12 3 9 5-9 5-9-5 9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',
+      user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/>',
+      users: '<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2m2-17a3 3 0 0 1 0 6m4 11v-2a5 5 0 0 0-3-4.6"/>',
+      review: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',
+      back: '<path d="M19 12H5m7 7-7-7 7-7"/>',
+      next: '<path d="m9 18 6-6-6-6"/>',
+      edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+      locate: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
+      facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+      instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/>',
+      messenger: '<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.6-4.7A8.5 8.5 0 1 1 21 11.5z"/><path d="m8.5 13 2.5-2.5 2 2 2.5-2.5"/>'
+    };
+    const icon = (name) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths[name] + '</svg>';
+    const assets = './apps/mobile/assets/';
+
+    const userPos = { lat: 14.6512, lng: 121.0645 };
+
+    // Only registered accounts (Landlords & Admins); Guests are unauthenticated viewers
+    const usersData = [
+      {
+        id: 'mara', initials: 'MR', name: 'Mara Reyes', role: 'Landlord',
+        email: 'mara@example.com', phone: '+63 900 000 0000', active: true,
+        socials: {
+          facebook: 'https://facebook.com/marareyes.stays',
+          instagram: 'https://instagram.com/marareyes.rooms',
+          messenger: 'https://m.me/marareyes.stays'
+        }
+      },
+      {
+        id: 'joel', initials: 'JS', name: 'Joel Santos', role: 'Landlord',
+        email: 'joel@example.com', phone: '+63 917 555 0142', active: true,
+        socials: {
+          facebook: 'https://facebook.com/joelsantos.boarding',
+          instagram: '',
+          messenger: ''
+        }
+      },
+      {
+        id: 'ana', initials: 'AC', name: 'Ana Cruz', role: 'Admin',
+        email: 'ana@silong.ph', phone: '+63 917 000 1122', active: true,
+        socials: { facebook: '', instagram: '', messenger: '' }
+      }
+    ];
+
+    const listings = [
+      { id: 'sunlit', owner: 'mara', title: 'Sunlit Room near UP', area: 'Diliman, Quezon City', rent: 6500, image: 'sunlit.jpg', lat: 14.6549, lng: 121.0684, status: 'Published', pendingEdit: null },
+      { id: 'garden', owner: 'mara', title: 'The Garden Studio', area: 'Teachers Village, Quezon City', rent: 8900, image: 'garden.jpg', lat: 14.6453, lng: 121.0555, status: 'In review', pendingEdit: null },
+      { id: 'corner', owner: 'mara', title: 'Corner House Boarding', area: 'Katipunan, Quezon City', rent: 5200, image: 'corner.jpg', lat: 14.6408, lng: 121.0736, status: 'Published', pendingEdit: null },
+      { id: 'krus', owner: 'joel', title: 'Krus na Ligas Residence', area: 'Krus na Ligas, Quezon City', rent: 5800, image: 'sunlit.jpg', lat: 14.6495, lng: 121.0612, status: 'Published', pendingEdit: null },
+      { id: 'maginhawa', owner: 'joel', title: 'Maginhawa Loft Suites', area: 'Teachers Village East, QC', rent: 7400, image: 'garden.jpg', lat: 14.6468, lng: 121.0601, status: 'In review', pendingEdit: null }
+    ];
+
+    const routes = {
+      Guest: [['Home', 'home'], ['Search', 'search'], ['Maps', 'map']],
+      Landlord: [['Insights', 'chart'], ['Listings', 'layers'], ['Profile', 'user']],
+      Admin: [['Analytics', 'chart'], ['Review', 'review'], ['Users', 'users']]
+    };
+    const roleIcons = { Guest: 'home', Landlord: 'user', Admin: 'users' };
+
+    const state = {
+      role: 'Guest',
+      tab: 0,
+      detail: null,
+      editing: null,
+      selectedUser: null,
+      reviewItem: null,
+      socialSaved: false,
+      modal: null,
+      carouselIndex: 0,
+      suppressCarouselClick: false,
+      map: {
+        query: '',
+        selectedId: null,
+        sheetExpanded: false,
+        panX: 0,
+        panY: 0,
+        zoom: 1
+      }
+    };
+
+    const roles = document.getElementById('roles');
+    const nav = document.getElementById('nav');
+    const screen = document.getElementById('screen');
+    const modalRoot = document.getElementById('modal-root');
+
+    const esc = (str) => String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const getUser = (id) => usersData.find((u) => u.id === id);
+    const currentLandlord = () => getUser('mara');
+    const visibleListings = () => listings.filter((l) => l.status === 'Published' && getUser(l.owner)?.active);
+    const reviewItems = () => listings.filter((l) => l.status === 'In review' || Boolean(l.pendingEdit));
+    const price = (rent) => '₱' + Number(rent).toLocaleString('en-PH') + ' / month';
+
+    function distanceKm(a, b) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(b.lat - a.lat);
+      const dLng = toRad(b.lng - a.lng);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    function latLngToMapXY(lat, lng) {
+      const cx = 340, cy = 340;
+      const scaleX = 12500, scaleY = 13200;
+      return {
+        x: cx + (lng - userPos.lng) * scaleX,
+        y: cy - (lat - userPos.lat) * scaleY
+      };
+    }
+
+    function statusBadge(listing) {
+      if (listing.pendingEdit) return '<span class="status pending">Edit in review</span>';
+      if (listing.status === 'In review') return '<span class="status pending">In review</span>';
+      if (listing.status === 'Deactivated' || listing.status === 'Changes requested') {
+        return '<span class="status danger">' + esc(listing.status) + '</span>';
+      }
+      return '<span class="status">' + esc(listing.status) + '</span>';
+    }
+
+    function socialLinksMarkup(socials) {
+      if (!socials) return '';
+      const entries = [
+        ['facebook', 'Facebook', socials.facebook],
+        ['instagram', 'Instagram', socials.instagram],
+        ['messenger', 'Messenger', socials.messenger]
+      ].filter(([, , url]) => url && url.trim());
+      if (!entries.length) return '';
+      return '<div class="social-links" aria-label="Landlord socials">' + entries.map(([key, label, url]) => {
+        const href = /^https?:\/\//i.test(url.trim()) ? url.trim() : 'https://' + url.trim();
+        return '<a class="social-btn" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="' + label + '" title="' + label + '">' + icon(key) + '</a>';
+      }).join('') + '</div>';
+    }
+
+    const cover = (listing) => '<button type="button" class="cover" data-listing="' + listing.id + '"><img src="' + assets + listing.image +
+      '" alt="" draggable="false"><span class="cover-body"><strong>' + esc(listing.title) + '</strong><span class="muted">' + esc(listing.area) +
+      '</span><span class="price">' + price(listing.rent) + '</span></span></button>';
+
+    const listingRow = (listing, showStatus = false, attr = 'data-listing') => '<button type="button" class="list-row" ' + attr + '="' + listing.id + '"><span class="row"><img src="' +
+      assets + listing.image + '" alt=""><span class="description"><strong>' + esc(listing.title) + '</strong><span class="muted">' +
+      esc(listing.area) + '</span>' + (showStatus ? statusBadge(listing) : '<span class="price">' + price(listing.rent) + '</span>') +
+      '</span></span>' + icon('next') + '</button>';
+
+    const metric = (label, value) => '<div class="panel metric"><strong>' + value + '</strong><span>' + label + '</span></div>';
+
+    /* ---------- GUEST VIEWS ---------- */
+    function home() {
+      const active = visibleListings();
+      if (!active.length) return '<div class="panel"><p>No published listings are currently available.</p></div>';
+      const activeSlide = Math.min(state.carouselIndex, active.length - 1);
+      const carouselHtml = '<div class="carousel-wrap">' +
+        '<div class="carousel" id="featured-carousel" aria-label="Featured listings">' +
+        active.map((l) => '<div class="carousel-slide">' + cover(l) + '</div>').join('') +
+        '</div>' +
+        (active.length > 1
+          ? '<div class="carousel-dots" id="carousel-dots" aria-label="Slide navigation">' +
+            active.map((l, i) => '<button type="button" class="carousel-dot" data-slide="' + i + '" aria-label="Show ' + esc(l.title) + '"' +
+              (i === activeSlide ? ' aria-current="true"' : '') + '></button>').join('') +
+            '</div>'
+          : '') +
+        '</div>';
+
+      return carouselHtml +
+        (active.length > 1
+          ? '<section class="section"><h3>Latest listings</h3>' + active.slice(1).map((l) => listingRow(l)).join('') + '</section>'
+          : '');
+    }
+
+    function initCarousel() {
+      const carousel = document.getElementById('featured-carousel');
+      const dotsWrap = document.getElementById('carousel-dots');
+      if (!carousel) return;
+      const slides = Array.from(carousel.children);
+      if (!slides.length) return;
+
+      const updateDots = (index) => {
+        state.carouselIndex = index;
+        if (!dotsWrap) return;
+        Array.from(dotsWrap.children).forEach((dot, i) => {
+          if (i === index) dot.setAttribute('aria-current', 'true');
+          else dot.removeAttribute('aria-current');
+        });
+      };
+
+      const targetIndex = Math.min(state.carouselIndex, slides.length - 1);
+      if (targetIndex > 0) {
+        carousel.style.scrollBehavior = 'auto';
+        carousel.scrollLeft = slides[targetIndex].offsetLeft;
+        carousel.style.scrollBehavior = '';
+      }
+
+      carousel.addEventListener('scroll', () => {
+        const width = carousel.clientWidth || 1;
+        const idx = Math.max(0, Math.min(slides.length - 1, Math.round(carousel.scrollLeft / (width + 10))));
+        if (idx !== state.carouselIndex) updateDots(idx);
+      }, { passive: true });
+
+      if (dotsWrap) {
+        dotsWrap.addEventListener('click', (e) => {
+          const dot = e.target.closest('[data-slide]');
+          if (!dot) return;
+          const idx = Number(dot.dataset.slide);
+          if (slides[idx]) carousel.scrollTo({ left: slides[idx].offsetLeft, behavior: 'smooth' });
+        });
+      }
+
+      // Desktop mouse drag-to-scroll
+      let dragging = false, startX = 0, startScroll = 0, moved = false;
+      carousel.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startScroll = carousel.scrollLeft;
+        carousel.style.scrollBehavior = 'auto';
+        carousel.style.scrollSnapType = 'none';
+      });
+      carousel.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 6) moved = true;
+        if (moved) carousel.scrollLeft = startScroll - dx;
+      });
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        carousel.style.scrollSnapType = '';
+        carousel.style.scrollBehavior = '';
+        if (moved) {
+          state.suppressCarouselClick = true;
+          const width = carousel.clientWidth || 1;
+          const idx = Math.max(0, Math.min(slides.length - 1, Math.round(carousel.scrollLeft / (width + 10))));
+          if (slides[idx]) carousel.scrollTo({ left: slides[idx].offsetLeft, behavior: 'smooth' });
+          setTimeout(() => { state.suppressCarouselClick = false; }, 60);
+        }
+      };
+      carousel.addEventListener('pointerup', endDrag);
+      carousel.addEventListener('pointerleave', endDrag);
+    }
+
+    function search() {
+      return '<label class="field search">Listing name or area' + icon('search') + '<input id="query" type="search" placeholder="Try Diliman"></label>' +
+        '<div class="filters"><label class="field">Monthly budget<select id="budget"><option value="">Any price</option><option value="6000">Up to ₱6,000</option><option value="8000">Up to ₱8,000</option></select></label>' +
+        '<label class="field">Sort by<select id="sort"><option value="">Latest</option><option value="asc">Lowest price</option><option value="desc">Highest price</option></select></label></div>' +
+        '<section class="section"><h3>Search results</h3><div id="results" class="section" aria-live="polite"></div></section>';
+    }
+
+    function searchResults() {
+      const query = document.getElementById('query').value.trim().toLowerCase();
+      const budget = Number(document.getElementById('budget').value) || Infinity;
+      const sort = document.getElementById('sort').value;
+      const rows = visibleListings().filter(({ title, area, rent }) => (title + ' ' + area).toLowerCase().includes(query) && rent <= budget);
+      if (sort) rows.sort((a, b) => sort === 'asc' ? a.rent - b.rent : b.rent - a.rent);
+      document.getElementById('results').innerHTML = rows.length ? rows.map((l) => listingRow(l)).join('')
+        : '<div class="panel"><p>No listings match your search.</p></div>';
+    }
+
+    function nearbyListings(query = '') {
+      const q = query.trim().toLowerCase();
+      return visibleListings()
+        .map((l) => ({ ...l, dist: distanceKm(userPos, l) }))
+        .filter((l) => !q || (l.title + ' ' + l.area).toLowerCase().includes(q))
+        .sort((a, b) => a.dist - b.dist);
+    }
+
+    function mapView() {
+      const places = nearbyListings(state.map.query);
+      if (!state.map.selectedId && places.length) state.map.selectedId = places[0].id;
+      const userXY = latLngToMapXY(userPos.lat, userPos.lng);
+
+      const pinsHtml = places.map((place) => {
+        const pt = latLngToMapXY(place.lat, place.lng);
+        const isSel = place.id === state.map.selectedId;
+        return '<button type="button" class="map-pin' + (isSel ? ' selected' : '') + '" data-map-pin="' + place.id + '" style="left:' + pt.x + 'px;top:' + pt.y + 'px" aria-label="' + esc(place.title) + '">' +
+          icon('home') + '₱' + (place.rent / 1000).toFixed(1) + 'k</button>';
+      }).join('');
+
+      const cardsHtml = places.length ? places.map((place, index) => {
+        const walkMin = Math.max(2, Math.round(place.dist * 12));
+        const isSel = place.id === state.map.selectedId;
+        return '<article class="place-card' + (isSel ? ' selected' : '') + '" data-card-id="' + place.id + '">' +
+          (index === 0 ? '<div><span class="status">Nearest to you</span></div>' : '') +
+          '<div class="place-top"><div class="row"><img class="place-thumb" src="' + assets + place.image + '" alt="">' +
+          '<div class="description"><strong>' + esc(place.title) + '</strong><span class="muted">' + esc(place.area) + '</span></div></div>' +
+          '<span class="status">Available</span></div>' +
+          '<div class="place-meta"><span>' + place.dist.toFixed(1) + ' km</span><span>·</span><span>~' + walkMin + ' min walk</span><span>·</span><strong class="price">' + price(place.rent) + '</strong></div>' +
+          '<div class="place-actions"><button type="button" class="action primary compact" data-listing="' + place.id + '">View place</button>' +
+          '<button type="button" class="action compact" data-focus-pin="' + place.id + '">Locate</button></div></article>';
+      }).join('') : '<div class="panel"><p>No nearby places match your search.</p></div>';
+
+      return '<div class="map-stage" id="map-stage">' +
+        '<div class="map-viewport" id="map-viewport">' +
+        '<div class="map-world" id="map-world" style="transform:translate(' + state.map.panX + 'px,' + state.map.panY + 'px) scale(' + state.map.zoom + ')">' +
+        '<svg class="map-bg" viewBox="0 0 680 680" aria-hidden="true">' +
+        '<rect width="680" height="680" fill="#eef1e6"/>' +
+        '<path d="M-20 420 Q160 390 270 280 T540 120 L700 80 L700 135 Q560 175 430 275 T120 465 L-20 480Z" fill="#d4e7df"/>' +
+        '<rect x="70" y="95" width="160" height="110" rx="22" fill="#dfeadf"/>' +
+        '<rect x="430" y="340" width="170" height="130" rx="26" fill="#dfeadf"/>' +
+        '<rect x="255" y="455" width="130" height="90" rx="18" fill="#e4ede4"/>' +
+        '<g stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round">' +
+        '<path d="M0 190 L680 230"/><path d="M0 360 L680 310"/><path d="M180 0 L240 680"/>' +
+        '<path d="M350 0 L325 680"/><path d="M510 0 L470 680"/><path d="M90 520 L650 485"/>' +
+        '</g>' +
+        '<g stroke="#f4d57b" stroke-width="9" fill="none" stroke-linecap="round">' +
+        '<path d="M-10 275 Q220 265 360 315 T690 365"/><path d="M400 -10 L355 690"/>' +
+        '</g>' +
+        '<g fill="#5b6f67" font-family="system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1">' +
+        '<text x="365" y="255">DILIMAN</text><text x="195" y="420">TEACHERS VILLAGE</text>' +
+        '<text x="455" y="475">KATIPUNAN</text><text x="245" y="352">KRUS NA LIGAS</text>' +
+        '</g></svg>' +
+        '<div class="user-dot" style="left:' + userXY.x + 'px;top:' + userXY.y + 'px" title="Your location"></div>' +
+        pinsHtml +
+        '</div></div>' +
+        '<div class="map-search-wrap">' + icon('search') +
+        '<input id="map-search" type="search" placeholder="Search nearby places..." value="' + esc(state.map.query) + '" aria-label="Search nearby places"></div>' +
+        '<div class="map-fab-col">' +
+        '<button type="button" class="map-fab" data-map-recenter aria-label="Center on my location" title="My location">' + icon('locate') + '</button>' +
+        '<div class="map-zoom"><button type="button" data-map-zoom="in" aria-label="Zoom in">+</button>' +
+        '<button type="button" data-map-zoom="out" aria-label="Zoom out">−</button></div></div>' +
+        '<section class="bottom-sheet" id="bottom-sheet" aria-label="Nearby places">' +
+        '<div class="sheet-handle-zone" id="sheet-handle">' +
+        '<div class="sheet-pill" aria-hidden="true"></div>' +
+        '<div class="sheet-header"><h3>Nearby places</h3><span class="sheet-sub">' + places.length + (places.length === 1 ? ' place' : ' places') + ' · Nearest first</span></div>' +
+        '</div>' +
+        '<div class="sheet-body" id="sheet-body">' + cardsHtml + '</div>' +
+        '</section></div>';
+    }
+
+    function initMapInteractions() {
+      const stage = document.getElementById('map-stage');
+      const viewport = document.getElementById('map-viewport');
+      const world = document.getElementById('map-world');
+      const sheet = document.getElementById('bottom-sheet');
+      const handle = document.getElementById('sheet-handle');
+      if (!stage || !viewport || !world || !sheet || !handle) return;
+
+      const getCollapsedY = () => Math.max(120, sheet.offsetHeight - 138);
+      let currentY = state.map.sheetExpanded ? 0 : getCollapsedY();
+
+      const applySheetY = (y) => {
+        currentY = Math.max(0, Math.min(getCollapsedY(), y));
+        sheet.style.transform = 'translateY(' + currentY + 'px)';
+      };
+      applySheetY(currentY);
+
+      let sheetStartY = 0, sheetOriginY = 0, sheetDragged = false;
+      handle.addEventListener('pointerdown', (e) => {
+        sheetStartY = e.clientY;
+        sheetOriginY = currentY;
+        sheetDragged = false;
+        sheet.classList.add('dragging');
+        handle.setPointerCapture(e.pointerId);
+      });
+      handle.addEventListener('pointermove', (e) => {
+        if (!handle.hasPointerCapture(e.pointerId)) return;
+        const dy = e.clientY - sheetStartY;
+        if (Math.abs(dy) > 4) sheetDragged = true;
+        applySheetY(sheetOriginY + dy);
+      });
+      handle.addEventListener('pointerup', (e) => {
+        if (!handle.hasPointerCapture(e.pointerId)) return;
+        handle.releasePointerCapture(e.pointerId);
+        sheet.classList.remove('dragging');
+        if (!sheetDragged) {
+          state.map.sheetExpanded = !state.map.sheetExpanded;
+        } else {
+          state.map.sheetExpanded = currentY < getCollapsedY() * 0.5;
+        }
+        applySheetY(state.map.sheetExpanded ? 0 : getCollapsedY());
+      });
+
+      let mapStartX = 0, mapStartY = 0, panOriginX = 0, panOriginY = 0;
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        mapStartX = e.clientX;
+        mapStartY = e.clientY;
+        panOriginX = state.map.panX;
+        panOriginY = state.map.panY;
+        world.classList.add('dragging');
+        viewport.setPointerCapture(e.pointerId);
+      });
+      viewport.addEventListener('pointermove', (e) => {
+        if (!viewport.hasPointerCapture(e.pointerId)) return;
+        state.map.panX = Math.max(-180, Math.min(180, panOriginX + (e.clientX - mapStartX)));
+        state.map.panY = Math.max(-180, Math.min(180, panOriginY + (e.clientY - mapStartY)));
+        world.style.transform = 'translate(' + state.map.panX + 'px,' + state.map.panY + 'px) scale(' + state.map.zoom + ')';
+      });
+      viewport.addEventListener('pointerup', (e) => {
+        if (!viewport.hasPointerCapture(e.pointerId)) return;
+        viewport.releasePointerCapture(e.pointerId);
+        world.classList.remove('dragging');
+      });
+    }
+
+    /* ---------- LANDLORD VIEWS ---------- */
+    function insights() {
+      const series = [28, 42, 33, 54, 42, 66, 82];
+      const myListings = listings.filter((l) => l.owner === 'mara');
+      return '<div class="metrics">' + metric('Views in the last 30 days', '186') + metric('Contact actions', '24') + '</div>' +
+        '<section class="panel graph" aria-label="Sample listing views over the last seven days"><h3>Views this week</h3><div class="graph-bars" aria-hidden="true">' +
+        series.map((height) => '<i class="bar" style="height:' + height + '%"></i>').join('') +
+        '</div><div class="graph-labels" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div></section>' +
+        (myListings.length ? '<section class="section"><h3>Most viewed</h3>' + listingRow(myListings[0]) + '</section>' : '');
+    }
+
+    function landlordListings() {
+      const myListings = listings.filter((l) => l.owner === 'mara');
+      return myListings.map((l) => listingRow(l, true)).join('');
+    }
+
+    function profile() {
+      const me = currentLandlord();
+      return '<div class="user-card"><div class="user-main"><span class="avatar">' + me.initials +
+        '</span><div class="description"><strong>' + esc(me.name) + '</strong><span class="muted">Landlord account</span></div></div>' +
+        (me.active ? '<span class="status">Active</span>' : '<span class="status danger">Deactivated</span>') + '</div>' +
+        '<section class="panel"><h3>Public contact details</h3><p>Email</p><strong>' + esc(me.email) + '</strong><p>Phone</p><strong>' + esc(me.phone) + '</strong></section>' +
+        '<form class="panel" id="socials-form"><h3>Social links</h3><p>Added socials appear on your listing details card.</p>' +
+        '<label class="field">Facebook URL<input name="facebook" type="url" placeholder="https://facebook.com/..." value="' + esc(me.socials.facebook) + '"></label>' +
+        '<label class="field">Instagram URL<input name="instagram" type="url" placeholder="https://instagram.com/..." value="' + esc(me.socials.instagram) + '"></label>' +
+        '<label class="field">Messenger URL<input name="messenger" type="url" placeholder="https://m.me/..." value="' + esc(me.socials.messenger) + '"></label>' +
+        '<div class="actions"><button type="submit" class="action primary">Save socials</button>' +
+        (state.socialSaved ? '<span class="toast" style="align-self:center">Saved</span>' : '') + '</div></form>' +
+        '<section class="panel"><h3>Listing page</h3><p>Contacts and socials appear on your listings.</p><button type="button" class="action" data-tab="1">View my listings</button></section>';
+    }
+
+    /* ---------- ADMIN VIEWS ---------- */
+    function analytics() {
+      const totalUsers = usersData.length;
+      const landlordCount = usersData.filter((u) => u.role === 'Landlord').length;
+      const activeUsers = usersData.filter((u) => u.active).length;
+
+      const awaiting = reviewItems().length;
+      const published = listings.filter((l) => l.status === 'Published').length;
+      const inReview = listings.filter((l) => l.status === 'In review' || l.pendingEdit).length;
+      const drafts = listings.filter((l) => l.status === 'Draft' || l.status === 'Changes requested').length;
+      const deactivated = listings.filter((l) => l.status === 'Deactivated').length;
+
+      const weeklyViews = [44, 58, 51, 72, 66, 84, 96];
+      const topAreas = [
+        ['Diliman', 612, 100],
+        ['Teachers Village', 428, 70],
+        ['Katipunan', 294, 48],
+        ['Krus na Ligas', 148, 24]
+      ];
+
+      return '<div class="metrics three">' +
+        metric('Total users', totalUsers) +
+        metric('Landlords', landlordCount) +
+        metric('Active', activeUsers) +
+        '</div>' +
+        '<div class="metrics">' +
+        metric('Awaiting review', awaiting) +
+        metric('Published listings', published) +
+        metric('Deactivated listings', deactivated) +
+        metric('Views (30 days)', '1,482') +
+        '</div>' +
+        '<section class="panel graph" aria-label="Platform views over the last seven days">' +
+        '<div class="title-row"><h3>Platform views</h3><span class="muted">Last 7 days</span></div>' +
+        '<div class="graph-bars" aria-hidden="true">' +
+        weeklyViews.map((h) => '<i class="bar" style="height:' + h + '%"></i>').join('') +
+        '</div><div class="graph-labels" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div></section>' +
+        '<section class="panel"><h3>Listings by status</h3>' +
+        '<div class="stacked-bar" aria-hidden="true">' +
+        (published ? '<span class="stacked-seg pub" style="flex:' + published + '"></span>' : '') +
+        (inReview ? '<span class="stacked-seg rev" style="flex:' + inReview + '"></span>' : '') +
+        (drafts ? '<span class="stacked-seg draft" style="flex:' + drafts + '"></span>' : '') +
+        (deactivated ? '<span class="stacked-seg off" style="flex:' + deactivated + '"></span>' : '') +
+        '</div><div class="legend">' +
+        '<span class="legend-item"><i class="dot" style="background:var(--accent)"></i>Published (' + published + ')</span>' +
+        '<span class="legend-item"><i class="dot" style="background:#d69e2e"></i>In review (' + inReview + ')</span>' +
+        '<span class="legend-item"><i class="dot" style="background:#8fa69d"></i>Draft (' + drafts + ')</span>' +
+        '<span class="legend-item"><i class="dot" style="background:#c5483f"></i>Deactivated (' + deactivated + ')</span>' +
+        '</div></section>' +
+        '<section class="panel"><h3>Top areas by views</h3><div class="hbar-list">' +
+        topAreas.map(([area, count, pct]) => '<div class="hbar-row"><div class="hbar-head"><span>' + area + '</span><span>' + count + '</span></div>' +
+          '<div class="hbar-track"><div class="hbar-fill" style="width:' + pct + '%"></div></div></div>').join('') +
+        '</div></section>';
+    }
+
+    function reviewList() {
+      const queue = reviewItems();
+      if (!queue.length) {
+        return '<div class="panel"><h3>Nothing awaiting review</h3><p>All new submissions and listing edits have been processed.</p></div>';
+      }
+      return '<section class="section"><span class="queue-count">' + queue.length + '</span>' +
+        queue.map((listing) => listingRow(listing, true, 'data-review-item')).join('') +
+        '</section>';
+    }
+
+    function reviewDetail(listing) {
+      const owner = getUser(listing.owner);
+      const edit = listing.pendingEdit;
+      let diffHtml = '';
+      if (edit) {
+        const diffs = [];
+        if (edit.title !== listing.title) diffs.push(['Title', listing.title, edit.title]);
+        if (edit.area !== listing.area) diffs.push(['Area', listing.area, edit.area]);
+        if (Number(edit.rent) !== Number(listing.rent)) diffs.push(['Rent', price(listing.rent), price(edit.rent)]);
+        diffHtml = '<div class="diff-box"><strong>Proposed edits</strong>' +
+          (diffs.length ? diffs.map(([label, oldVal, newVal]) => '<div class="diff-row"><span class="muted">' + label + '</span><span class="diff-old">' + esc(oldVal) + '</span><span class="diff-new">' + esc(newVal) + '</span></div>').join('')
+            : '<span class="muted">Minor listing update submitted</span>') +
+          '</div>';
+      }
+      return '<div class="detail-top"><button type="button" class="icon-button back" data-back-review aria-label="Back to review queue">' + icon('back') + '</button>' +
+        '<span class="muted">Review submission</span></div>' +
+        cover(listing) +
+        '<div class="panel"><span class="status pending">' + (edit ? 'Edit in review' : 'New submission') + '</span>' +
+        '<p>Submitted by ' + esc(owner ? owner.name : 'Landlord') + '</p>' + diffHtml +
+        '<div class="actions">' +
+        '<button type="button" class="action primary" data-approve="' + listing.id + '">' + (edit ? 'Approve edits' : 'Approve') + '</button>' +
+        '<button type="button" class="action" data-reject="' + listing.id + '">Request changes</button>' +
+        '</div></div>';
+    }
+
+    function users() {
+      return usersData.map((user) => {
+        const isLandlord = user.role === 'Landlord';
+        const count = listings.filter((l) => l.owner === user.id).length;
+        const subtitle = isLandlord ? 'Landlord · ' + count + (count === 1 ? ' listing' : ' listings') : user.role;
+        const statusPill = !user.active
+          ? '<span class="status danger">Deactivated</span>'
+          : (user.role === 'Admin' ? '<span class="status">Admin</span>' : '');
+        const inner = '<div class="user-main"><span class="avatar">' + user.initials + '</span><div class="description"><strong>' +
+          esc(user.name) + '</strong><span class="muted">' + subtitle + '</span></div></div>' + statusPill;
+        if (user.role === 'Admin') {
+          return '<div class="user-card">' + inner + '</div>';
+        }
+        return '<button type="button" class="user-card clickable' + (user.active ? '' : ' inactive') + '" data-user="' + user.id + '">' + inner + '</button>';
+      }).join('');
+    }
+
+    function userAdminView(user) {
+      const owned = listings.filter((l) => l.owner === user.id);
+      return '<div class="detail-top"><button type="button" class="icon-button back" data-back-users aria-label="Back to users">' + icon('back') + '</button>' +
+        '<span class="muted">' + esc(user.role) + ' account</span></div>' +
+        '<section class="panel"><div class="title-row"><div class="row"><span class="avatar">' + user.initials +
+        '</span><div class="description"><strong>' + esc(user.name) + '</strong><span class="muted">' + esc(user.email) + '</span></div></div>' +
+        socialLinksMarkup(user.socials) + '</div>' +
+        '<div class="title-row">' + (user.active ? '<span class="status">Account active</span>' : '<span class="status danger">Account deactivated</span>') +
+        '<button type="button" class="action compact ' + (user.active ? 'danger' : 'primary') + '" data-confirm-user="' + user.id + '">' +
+        (user.active ? 'Deactivate' : 'Reactivate') + '</button></div></section>' +
+        '<section class="section"><h3>Listings (' + owned.length + ')</h3>' +
+        (owned.length ? owned.map((l) => {
+          const isOff = l.status === 'Deactivated';
+          return '<div class="admin-listing-card' + (isOff ? ' inactive' : '') + '">' +
+            '<button type="button" class="admin-listing-top" data-listing="' + l.id + '">' +
+            '<img src="' + assets + l.image + '" alt=""><span class="description"><strong>' + esc(l.title) + '</strong>' +
+            '<span class="muted">' + esc(l.area) + '</span><span class="price">' + price(l.rent) + '</span></span>' + icon('next') + '</button>' +
+            '<div class="title-row">' + statusBadge(l) +
+            '<button type="button" class="action compact ' + (isOff ? 'primary' : 'danger') + '" data-confirm-listing="' + l.id + '">' +
+            (isOff ? 'Reactivate listing' : 'Deactivate listing') + '</button></div></div>';
+        }).join('') : '<div class="panel"><p>This landlord has no listings yet.</p></div>') + '</section>';
+    }
+
+    /* ---------- DETAIL & EDIT VIEWS ---------- */
+    function details(listing) {
+      const owner = getUser(listing.owner) || currentLandlord();
+      const canEdit = state.role === 'Landlord' && listing.owner === 'mara';
+      const isOff = listing.status === 'Deactivated';
+      const topRight = canEdit
+        ? '<button type="button" class="edit-btn" data-edit="' + listing.id + '">' + icon('edit') + 'Edit</button>'
+        : (state.role === 'Admin'
+          ? '<button type="button" class="action compact ' + (isOff ? 'primary' : 'danger') + '" data-confirm-listing="' + listing.id + '">' +
+            (isOff ? 'Reactivate' : 'Deactivate') + '</button>'
+          : '');
+
+      return '<div class="detail-top"><button type="button" class="icon-button back" data-back aria-label="Back to previous view">' + icon('back') + '</button>' +
+        topRight + '</div>' +
+        '<img class="detail-photo" src="' + assets + listing.image + '" alt="Room at ' + esc(listing.title) + '">' +
+        '<div class="intro"><h2>' + esc(listing.title) + '</h2><p>' + esc(listing.area) + '</p></div>' +
+        '<div class="title-row"><p class="price">' + price(listing.rent) + '</p>' +
+        (state.role !== 'Guest' ? statusBadge(listing) : '') + '</div>' +
+        (listing.pendingEdit && state.role !== 'Guest'
+          ? '<section class="panel"><span class="status pending">Edit awaiting admin review</span>' +
+            '<p>Proposed: <strong>' + esc(listing.pendingEdit.title) + '</strong> · ' + esc(listing.pendingEdit.area) + ' · ' + price(listing.pendingEdit.rent) + '</p></section>'
+          : '') +
+        '<section class="panel"><div class="title-row"><h3>' + (state.role === 'Guest' ? 'Contact the landlord' : 'Listing details') +
+        '</h3>' + socialLinksMarkup(owner.socials) + '</div>' +
+        '<p>Managed by ' + esc(owner.name) + '</p><p>' + esc(owner.email) + '</p>' +
+        (owner.phone ? '<p>' + esc(owner.phone) + '</p>' : '') + '</section>';
+    }
+
+    function editListingForm(listing) {
+      const draft = listing.pendingEdit || listing;
+      return '<div class="detail-top"><button type="button" class="icon-button back" data-cancel-edit aria-label="Cancel editing">' + icon('back') + '</button>' +
+        '<span class="muted">Edit listing</span></div>' +
+        '<form class="panel" id="edit-listing-form">' +
+        '<label class="field">Listing title<input name="title" required value="' + esc(draft.title) + '"></label>' +
+        '<label class="field">Area / neighborhood<input name="area" required value="' + esc(draft.area) + '"></label>' +
+        '<label class="field">Monthly rent (₱)<input name="rent" type="number" min="500" step="100" required value="' + esc(draft.rent) + '"></label>' +
+        '<p>Saving changes will submit your edits to an admin for review before going live.</p>' +
+        '<div class="actions"><button type="submit" class="action primary">Save &amp; submit for review</button>' +
+        '<button type="button" class="action" data-cancel-edit>Cancel</button></div></form>';
+    }
+
+    /* ---------- MODAL ---------- */
+    function renderModal() {
+      if (!state.modal) { modalRoot.innerHTML = ''; return; }
+      const { title, body, confirmLabel, danger } = state.modal;
+      modalRoot.innerHTML = '<div class="modal-backdrop" data-modal-backdrop role="dialog" aria-modal="true" aria-labelledby="modal-title">' +
+        '<div class="modal-card"><h3 id="modal-title">' + esc(title) + '</h3><p>' + esc(body) + '</p>' +
+        '<div class="modal-actions"><button type="button" class="action" data-modal-cancel>Cancel</button>' +
+        '<button type="button" class="action ' + (danger ? 'danger-solid' : 'primary') + '" data-modal-confirm>' + esc(confirmLabel) + '</button>' +
+        '</div></div></div>';
+    }
+
+    const views = { Guest: [home, search, mapView], Landlord: [insights, landlordListings, profile], Admin: [analytics, reviewList, users] };
+
+    function renderScreen() {
+      const isMapMode = state.role === 'Guest' && state.tab === 2 && !state.detail && !state.editing;
+      screen.classList.toggle('map-mode', isMapMode);
+
+      let content = '';
+      if (state.editing) {
+        const target = listings.find((l) => l.id === state.editing);
+        content = target ? editListingForm(target) : views[state.role][state.tab]();
+      } else if (state.detail) {
+        const target = listings.find((l) => l.id === state.detail);
+        content = target ? details(target) : views[state.role][state.tab]();
+      } else if (state.role === 'Admin' && state.tab === 1 && state.reviewItem) {
+        const target = listings.find((l) => l.id === state.reviewItem);
+        content = target ? reviewDetail(target) : reviewList();
+      } else if (state.role === 'Admin' && state.tab === 2 && state.selectedUser) {
+        const user = getUser(state.selectedUser);
+        content = user ? userAdminView(user) : users();
+      } else {
+        content = views[state.role][state.tab]();
+      }
+
+      screen.innerHTML = '<div class="screen-content" role="tabpanel" aria-labelledby="tab-' + state.tab + '">' + content + '</div>';
+      screen.scrollTop = 0;
+      if (state.role === 'Guest' && state.tab === 0 && !state.detail && !state.editing) initCarousel();
+      if (state.role === 'Guest' && state.tab === 1 && !state.detail) searchResults();
+      if (isMapMode) initMapInteractions();
+      renderModal();
+    }
+
+    function selectTab(index) {
+      state.tab = index;
+      state.detail = null;
+      state.editing = null;
+      state.selectedUser = null;
+      state.reviewItem = null;
+      state.socialSaved = false;
+      state.modal = null;
+      nav.style.setProperty('--selected', index);
+      Array.from(nav.children).forEach((button, i) => {
+        button.setAttribute('aria-selected', String(i === state.tab));
+        button.tabIndex = i === state.tab ? 0 : -1;
+      });
+      renderScreen();
+    }
+
+    function selectRole(role) {
+      state.role = role;
+      roles.querySelectorAll('button').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.role === role)));
+      document.getElementById('role-context').textContent = role;
+      nav.innerHTML = routes[role].map(([label, symbol], index) => '<button type="button" role="tab" id="tab-' + index +
+        '" data-tab="' + index + '" aria-label="' + label + '">' + icon(symbol) + '</button>').join('');
+      selectTab(0);
+    }
+
+    document.querySelectorAll('[data-brand]').forEach((element) => {
+      element.innerHTML = '<span class="brand-icon">' + icon('home') + '</span><span>silong</span>';
+    });
+    roles.innerHTML = Object.keys(routes).map((role) => '<button type="button" class="role" data-role="' + role +
+      '">' + icon(roleIcons[role]) + role + '</button>').join('');
+
+    roles.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-role]');
+      if (button) selectRole(button.dataset.role);
+    });
+    nav.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-tab]');
+      if (button) selectTab(Number(button.dataset.tab));
+    });
+    nav.addEventListener('keydown', (event) => {
+      const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+      if (!direction) return;
+      event.preventDefault();
+      selectTab((state.tab + direction + 3) % 3);
+      nav.children[state.tab].focus();
+    });
+
+    screen.addEventListener('input', (event) => {
+      if (['query', 'budget', 'sort'].includes(event.target.id)) {
+        searchResults();
+      } else if (event.target.id === 'map-search') {
+        const pos = event.target.selectionStart;
+        state.map.query = event.target.value;
+        renderScreen();
+        const input = document.getElementById('map-search');
+        if (input) { input.focus(); input.setSelectionRange(pos, pos); }
+      }
+    });
+
+    screen.addEventListener('submit', (event) => {
+      if (event.target.id === 'edit-listing-form') {
+        event.preventDefault();
+        const listing = listings.find((l) => l.id === state.editing);
+        if (!listing) return;
+        const form = new FormData(event.target);
+        const updated = {
+          title: String(form.get('title')).trim(),
+          area: String(form.get('area')).trim(),
+          rent: Number(form.get('rent'))
+        };
+        if (listing.status === 'Published') {
+          listing.pendingEdit = updated;
+        } else {
+          listing.title = updated.title;
+          listing.area = updated.area;
+          listing.rent = updated.rent;
+          listing.status = 'In review';
+          listing.pendingEdit = null;
+        }
+        state.editing = null;
+        renderScreen();
+      } else if (event.target.id === 'socials-form') {
+        event.preventDefault();
+        const me = currentLandlord();
+        const form = new FormData(event.target);
+        me.socials = {
+          facebook: String(form.get('facebook') || '').trim(),
+          instagram: String(form.get('instagram') || '').trim(),
+          messenger: String(form.get('messenger') || '').trim()
+        };
+        state.socialSaved = true;
+        renderScreen();
+      }
+    });
+
+    function focusListingOnMap(id) {
+      const listing = listings.find((l) => l.id === id);
+      if (!listing) return;
+      const pt = latLngToMapXY(listing.lat, listing.lng);
+      state.map.selectedId = id;
+      state.map.panX = Math.max(-180, Math.min(180, (340 - pt.x) * state.map.zoom));
+      state.map.panY = Math.max(-180, Math.min(180, (340 - pt.y) * state.map.zoom));
+      state.map.sheetExpanded = false;
+      renderScreen();
+    }
+
+    screen.addEventListener('click', (event) => {
+      const action = event.target.closest('button');
+      if (!action) return;
+      if (action.hasAttribute('data-tab')) { selectTab(Number(action.dataset.tab)); return; }
+      if (action.hasAttribute('data-edit')) { state.editing = action.dataset.edit; renderScreen(); return; }
+      if (action.hasAttribute('data-cancel-edit')) { state.editing = null; renderScreen(); return; }
+      if (action.hasAttribute('data-listing')) {
+        if (state.suppressCarouselClick && action.closest('#featured-carousel')) return;
+        state.detail = action.dataset.listing;
+        renderScreen();
+        return;
+      }
+      if (action.hasAttribute('data-back')) { state.detail = null; renderScreen(); return; }
+      if (action.hasAttribute('data-user')) { state.selectedUser = action.dataset.user; renderScreen(); return; }
+      if (action.hasAttribute('data-back-users')) { state.selectedUser = null; renderScreen(); return; }
+      if (action.hasAttribute('data-review-item')) { state.reviewItem = action.dataset.reviewItem; renderScreen(); return; }
+      if (action.hasAttribute('data-back-review')) { state.reviewItem = null; renderScreen(); return; }
+
+      if (action.hasAttribute('data-map-pin')) {
+        state.map.selectedId = action.dataset.mapPin;
+        renderScreen();
+        return;
+      }
+      if (action.hasAttribute('data-focus-pin')) {
+        focusListingOnMap(action.dataset.focusPin);
+        return;
+      }
+      if (action.hasAttribute('data-map-recenter')) {
+        state.map.panX = 0;
+        state.map.panY = 0;
+        state.map.zoom = 1;
+        renderScreen();
+        return;
+      }
+      if (action.hasAttribute('data-map-zoom')) {
+        const dir = action.dataset.mapZoom === 'in' ? 0.2 : -0.2;
+        state.map.zoom = Math.max(0.8, Math.min(1.6, Number((state.map.zoom + dir).toFixed(2))));
+        renderScreen();
+        return;
+      }
+
+      if (action.hasAttribute('data-approve')) {
+        const listing = listings.find((l) => l.id === action.dataset.approve);
+        if (listing) {
+          if (listing.pendingEdit) {
+            listing.title = listing.pendingEdit.title;
+            listing.area = listing.pendingEdit.area;
+            listing.rent = listing.pendingEdit.rent;
+            listing.pendingEdit = null;
+          }
+          listing.status = 'Published';
+        }
+        state.reviewItem = null;
+        renderScreen();
+        return;
+      }
+      if (action.hasAttribute('data-reject')) {
+        const listing = listings.find((l) => l.id === action.dataset.reject);
+        if (listing) {
+          if (listing.pendingEdit) {
+            listing.pendingEdit = null;
+          } else {
+            listing.status = 'Changes requested';
+          }
+        }
+        state.reviewItem = null;
+        renderScreen();
+        return;
+      }
+
+      if (action.hasAttribute('data-confirm-user')) {
+        const user = getUser(action.dataset.confirmUser);
+        if (!user || user.role === 'Admin') return;
+        const willDeactivate = user.active;
+        state.modal = {
+          title: (willDeactivate ? 'Deactivate ' : 'Reactivate ') + user.name + '?',
+          body: willDeactivate
+            ? 'This account will be suspended and any published listings under it will be hidden from guests.'
+            : 'This account will be restored and its published listings will become visible again.',
+          confirmLabel: willDeactivate ? 'Deactivate' : 'Reactivate',
+          danger: willDeactivate,
+          onConfirm: () => { user.active = !user.active; }
+        };
+        renderModal();
+        return;
+      }
+
+      if (action.hasAttribute('data-confirm-listing')) {
+        const listing = listings.find((l) => l.id === action.dataset.confirmListing);
+        if (!listing) return;
+        const willDeactivate = listing.status !== 'Deactivated';
+        state.modal = {
+          title: (willDeactivate ? 'Deactivate ' : 'Reactivate ') + listing.title + '?',
+          body: willDeactivate
+            ? 'Guests will no longer see this listing in Home, Search, or Maps.'
+            : 'This listing will be restored to Published status for guests.',
+          confirmLabel: willDeactivate ? 'Deactivate' : 'Reactivate',
+          danger: willDeactivate,
+          onConfirm: () => { listing.status = willDeactivate ? 'Deactivated' : 'Published'; }
+        };
+        renderModal();
+      }
+    });
+
+    modalRoot.addEventListener('click', (event) => {
+      if (event.target.hasAttribute('data-modal-backdrop') || event.target.closest('[data-modal-cancel]')) {
+        state.modal = null;
+        renderModal();
+        return;
+      }
+      if (event.target.closest('[data-modal-confirm]')) {
+        const cb = state.modal?.onConfirm;
+        state.modal = null;
+        if (cb) cb();
+        renderScreen();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && state.modal) {
+        state.modal = null;
+        renderModal();
+      }
+    });
+
+    selectRole('Guest');
+  </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Local environment files
+.env
+.env.*
+.envrc
+!.env.example
+!.env.sample
+
+# Credentials and app signing
+credentials.json
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+*.pem
+*.key
+
+# Dependencies, caches, and build output
+node_modules/
+.pnpm-store/
+.expo/
+.turbo/
+dist/
+*.tsbuildinfo
+*.apk
+*.aab
+*.ipa
+*.log
+
+# Local Supabase state
+/supabase/.branches/
+/supabase/.temp/
+
+# OS metadata
+.DS_Store
+Thumbs.db

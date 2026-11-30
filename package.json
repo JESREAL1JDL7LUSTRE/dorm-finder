@@ -1,0 +1,17 @@
+{
+  "name": "dorm-finder",
+  "private": true,
+  "packageManager": "pnpm@11.5.0",
+  "scripts": {
+    "dev": "turbo run dev --filter=@dorm/mobile",
+    "dev:web": "turbo run dev:web --filter=@dorm/mobile",
+    "db:start": "node scripts/local-dev.mjs db",
+    "db:stop": "supabase stop",
+    "db:seed": "node scripts/seed-local.mjs",
+    "db:test": "supabase test db"
+  },
+  "devDependencies": {
+    "turbo": "^2.9.0",
+    "supabase": "^2.0.0"
+  }
+}
