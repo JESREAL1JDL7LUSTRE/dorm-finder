@@ -24,7 +24,6 @@ export const demoListings: Listing[] = [
   },
 ].map((listing, index) => ({
   ...listing, status: 'approved', review_note: '', photo_paths: [], updated_at: '2026-11-29T00:00:00Z',
-  contact_name: '', phone: '', email: '', facebook_url: '',
   published_at: previewDate, featured_at: index < 2 ? previewDate : null,
   featured_until: index < 2 ? featureEnd(Date.parse(previewDate), defaultFeatureDays) : null,
 }));

@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(49);
+select plan(51);
 select set_config('silong.test.baseline_views', (select count(*) from private.listing_events where kind = 'view' and occurred_at >= now() - interval '30 days')::text, true);
 
 insert into auth.users (id, email) values
@@ -17,8 +17,8 @@ set local role authenticated;
 set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
 select is(public.is_admin(), false, 'Public signups have no admin role');
 select lives_ok($$
-  insert into public.listings (id, title, address, latitude, longitude, email, photo_paths)
-  values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Campus room', '12 Campus Road', 14, 121, 'owner@example.test',
+  insert into public.listings (id, title, address, latitude, longitude, photo_paths)
+  values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Campus room', '12 Campus Road', 14, 121,
     array['11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/room.jpg'])
 $$, 'Landlord can create a draft with their own photo');
 select throws_ok($$
@@ -28,6 +28,10 @@ select throws_ok($$
   select public.review_listing('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', true)
 $$, '42501', 'Admin access required.', 'Landlord cannot approve through RPC');
 select throws_ok('select public.admin_overview()', '42501', 'Admin access required.', 'Landlords cannot read analytics');
+select throws_ok($$select public.submit_listing('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')$$,
+  'P0001', 'Add a public contact method to your landlord profile before submitting.', 'Submission requires profile contact details');
+select lives_ok($$insert into public.landlord_profiles (display_name, instagram_url)
+  values ('Campus landlord', 'https://instagram.com/campusroom')$$, 'Landlord can save allowed profile links');
 select lives_ok($$select public.submit_listing('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')$$, 'Landlord can submit their draft');
 select is((select status::text from public.listings where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 'pending', 'Listing is awaiting review');
 with changed as (
@@ -73,8 +77,6 @@ select is((select count(*) from changed), 0::bigint, 'Second landlord cannot edi
 set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
 with changed as (update public.listings set title = 'Unreviewed title' returning id)
 select is((select count(*) from changed), 0::bigint, 'Even the owner cannot overwrite approved content directly');
-select lives_ok($$insert into public.landlord_profiles (display_name, instagram_url)
-  values ('Campus landlord', 'https://instagram.com/campusroom')$$, 'Landlord can save allowed profile links');
 select lives_ok($$select public.submit_listing_revision('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '{"title":"Renovated campus room"}')$$,
   'Owner can submit a revision');
 select is((public.listing_edit_state('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')->'proposal'->>'title'), 'Renovated campus room',
@@ -91,6 +93,8 @@ set local role anon;
 set local request.jwt.claim.sub = '';
 select is((select title from public.published_listings where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 'Campus room', 'Guests still see the last approved version');
 select is((select instagram_url from public.landlord_profiles where user_id = '11111111-1111-4111-8111-111111111111'), 'https://instagram.com/campusroom', 'Guests can see opted-in profile links');
+select is((select facebook_url from public.landlord_profiles where user_id = '11111111-1111-4111-8111-111111111111'), '',
+  'The landlord profile can leave Facebook blank');
 
 set local role authenticated;
 set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';

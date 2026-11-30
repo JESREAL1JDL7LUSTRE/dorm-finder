@@ -134,16 +134,6 @@ export function ListingForm({ owner, listing, onStatusChange }: {
       )}
       <Button label="Add photos" tone="secondary" busy={busy === 'photos'} disabled={Boolean(busy) || photos.length >= maxPhotos}
         onPress={() => void pick()} />
-      <Heading accessibilityLevel={2}>Public contact details</Heading>
-      <Copy>Visitors can see the contact details you add after approval.</Copy>
-      <Field label="Contact name (optional)" value={draft.contact_name} onChangeText={(value) => update('contact_name', value)}
-        maxLength={100} editable={!busy} />
-      <Field label="Phone (optional)" value={draft.phone} onChangeText={(value) => update('phone', value)}
-        keyboardType="phone-pad" maxLength={29} editable={!busy} />
-      <Field label="Email (optional)" value={draft.email} onChangeText={(value) => update('email', value)}
-        keyboardType="email-address" autoCapitalize="none" maxLength={254} editable={!busy} />
-      <Field label="Facebook link (optional)" value={draft.facebook_url} onChangeText={(value) => update('facebook_url', value)}
-        placeholder="https://www.facebook.com/yourpage" keyboardType="url" autoCapitalize="none" maxLength={500} editable={!busy} />
       {error ? <Message title="Couldn’t save listing" detail={error} kind="error" /> : null}
       {busy === 'submit' && (
         <View accessibilityLiveRegion="polite">

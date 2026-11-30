@@ -24,11 +24,12 @@ test('coordinates accept zero and reject missing or invalid coordinates', () => 
   assert.match(mapLink(0, 12), /query=0%2C12$/);
 });
 
-test('draft validation preserves optional contacts and normalizes a page link', () => {
+test('draft validation normalizes listing details and keeps rent optional', () => {
   const draft = { ...emptyDraft, title: ' Room ', address: ' 12 Main Street ', latitude: '14', longitude: '121' };
-  assert.equal(parseDraft(draft).facebook_url, '');
-  assert.equal(parseDraft({ ...draft, facebook_url: 'facebook.com/house' }).facebook_url, 'https://www.facebook.com/house');
-  assert.throws(() => parseDraft({ ...draft, facebook_url: 'https://example.com' }), /Facebook/);
+  assert.deepEqual(parseDraft(draft), {
+    title: 'Room', address: '12 Main Street', latitude: 14, longitude: 121, description: '', monthly_rent: null,
+  });
+  assert.equal(parseDraft({ ...draft, monthly_rent: ' 6500 ' }).monthly_rent, 6500);
 });
 
 test('custom budget boundaries are inclusive and allow either side to be open', () => {

@@ -72,10 +72,6 @@ function Review() {
             ['Rent', priceLabel(listing.data.item.monthly_rent), priceLabel(listing.data.proposal.monthly_rent)],
             ['Description', listing.data.item.description, listing.data.proposal.description],
             ['Location', listing.data.item.latitude + ', ' + listing.data.item.longitude, listing.data.proposal.latitude + ', ' + listing.data.proposal.longitude],
-            ['Contact name', listing.data.item.contact_name, listing.data.proposal.contact_name],
-            ['Phone', listing.data.item.phone, listing.data.proposal.phone],
-            ['Email', listing.data.item.email, listing.data.proposal.email],
-            ['Facebook', listing.data.item.facebook_url, listing.data.proposal.facebook_url],
           ].filter(([, before, after]) => before !== after).map(([label, before, after]) => (
             <View key={label} style={{ gap: 2 }}>
               <Heading size="card">{label}</Heading>

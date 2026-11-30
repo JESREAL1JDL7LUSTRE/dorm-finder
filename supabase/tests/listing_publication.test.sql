@@ -7,15 +7,17 @@ insert into auth.users (id, email) values
   ('c1111111-1111-4111-8111-111111111111', 'publication-owner@example.test'),
   ('c2222222-2222-4222-8222-222222222222', 'publication-admin@example.test');
 insert into private.admins (user_id) values ('c2222222-2222-4222-8222-222222222222');
+insert into public.landlord_profiles (user_id, public_email)
+values ('c1111111-1111-4111-8111-111111111111', 'publication-owner@example.test');
 
-insert into public.listings (id, owner_id, title, address, latitude, longitude, created_at, email, photo_paths, status)
+insert into public.listings (id, owner_id, title, address, latitude, longitude, created_at, photo_paths, status)
 values
   ('c3333333-3333-4333-8333-000000000001', 'c1111111-1111-4111-8111-111111111111',
-    'Publication test older room', 'Sampleton', 14, 121, now() - interval '168 hours 1 second', '', '{}', 'approved'),
+    'Publication test older room', 'Sampleton', 14, 121, now() - interval '168 hours 1 second', '{}', 'approved'),
   ('c3333333-3333-4333-8333-000000000002', 'c1111111-1111-4111-8111-111111111111',
-    'Publication test boundary room', 'Sampleton', 14, 121, now() - interval '168 hours', '', '{}', 'approved'),
+    'Publication test boundary room', 'Sampleton', 14, 121, now() - interval '168 hours', '{}', 'approved'),
   ('c3333333-3333-4333-8333-000000000003', 'c1111111-1111-4111-8111-111111111111',
-    'Publication test pending room', 'Sampleton', 14, 121, now() - interval '30 days', 'publication-owner@example.test',
+    'Publication test pending room', 'Sampleton', 14, 121, now() - interval '30 days',
     array['c1111111-1111-4111-8111-111111111111/c3333333-3333-4333-8333-000000000003/room.jpg'], 'pending');
 insert into storage.objects (bucket_id, name) values (
   'listing-photos', 'c1111111-1111-4111-8111-111111111111/c3333333-3333-4333-8333-000000000003/room.jpg'

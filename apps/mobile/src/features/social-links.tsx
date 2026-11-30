@@ -3,14 +3,12 @@ import { colors, radius, space } from '@dorm/ui';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { socialFields, socialLink, type PublicProfile } from './accounts-data';
-import { facebookLink } from './listings/listing';
 
 export type Social = typeof socialFields[number]['field'];
 
-export function availableSocials(profile?: PublicProfile | null, facebookOverride?: string) {
+export function availableSocials(profile?: PublicProfile | null) {
   return socialFields.flatMap((network) => {
-    const url = network.field === 'facebook_url' && facebookOverride
-      ? facebookLink(facebookOverride) : socialLink(network.field, profile?.[network.field] ?? '');
+    const url = socialLink(network.field, profile?.[network.field] ?? '');
     return url ? [{ ...network, url }] : [];
   });
 }

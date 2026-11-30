@@ -4,11 +4,23 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useAuth } from '../src/features/auth';
 import { BackButton } from '../src/features/back-button';
+import { readHostedTestAccounts, type TestRole } from '../src/features/hosted-test-accounts';
 import { Page } from '../src/layout';
 import { errorMessage, supabase } from '../src/supabase';
-import demoAccounts from '../src/demo-accounts.json';
 
-const showDemoAccounts = __DEV__ && /^http:\/\/(localhost|127\.0\.0\.1):54321\/?$/.test(process.env.EXPO_PUBLIC_SUPABASE_URL ?? '');
+const backend = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const hostedTestAccounts = process.env.EXPO_PUBLIC_HOSTED_TEST_BUILD === '1'
+  ? readHostedTestAccounts(backend, process.env.EXPO_PUBLIC_TEST_ACCOUNTS)
+  : null;
+const loadLocalDemoAccount = __DEV__ && /^http:\/\/(localhost|127\.0\.0\.1):54321\/?$/.test(backend ?? '')
+  ? async (role: TestRole) => {
+    const { default: accounts } = await import('../src/demo-accounts.json');
+    return { email: accounts[role], password: accounts.password };
+  }
+  : undefined;
+const loadDemoAccount = hostedTestAccounts
+  ? (role: TestRole) => Promise.resolve(hostedTestAccounts[role])
+  : loadLocalDemoAccount;
 
 export default function Account() {
   const auth = useAuth();
@@ -45,15 +57,15 @@ export default function Account() {
     }
   }
 
-  async function signInDemo(role: 'admin' | 'landlord') {
-    if (!showDemoAccounts || !supabase || busy || auth.loading || auth.session) return;
+  async function signInDemo(role: TestRole) {
+    if (!loadDemoAccount || !supabase || busy || auth.loading || auth.session) return;
     setBusy(true);
     setError('');
     try {
-      const result = await supabase.auth.signInWithPassword({ email: demoAccounts[role], password: demoAccounts.password });
+      const result = await supabase.auth.signInWithPassword(await loadDemoAccount(role));
       if (result.error) throw result.error;
     } catch (cause) {
-      setError(errorMessage(cause) + ' Run pnpm db:seed to set up the local demo accounts.');
+      setError(errorMessage(cause) + (hostedTestAccounts ? '' : ' Run pnpm db:seed to set up the local demo accounts.'));
     } finally {
       setBusy(false);
     }
@@ -83,9 +95,9 @@ export default function Account() {
             onChangeText={setPassword} onSubmitEditing={() => void submit()} editable={!busy && !auth.loading} />
           {error ? <Message title={error} kind="error" /> : null}
           <Button label={register ? 'Create account' : 'Sign in'} busy={busy} disabled={checkingAccount} onPress={() => void submit()} />
-          {showDemoAccounts && !register && (
+          {loadDemoAccount && !register && (
             <View style={{ gap: space.xs }}>
-              <Heading size="card">Local demo accounts</Heading>
+              <Heading size="card">{hostedTestAccounts ? 'Test accounts' : 'Local demo accounts'}</Heading>
               <Button label="Login as admin" tone="secondary" disabled={busy || auth.loading} onPress={() => void signInDemo('admin')} />
               <Button label="Login as landlord" tone="secondary" disabled={busy || auth.loading} onPress={() => void signInDemo('landlord')} />
               <Button label="Continue as guest" tone="plain" disabled={busy} onPress={() => router.dismissTo('/')} />

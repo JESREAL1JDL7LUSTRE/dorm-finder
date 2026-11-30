@@ -18,10 +18,6 @@ export function ListingSummary({ listing, publicView = false, management }: {
   const focused = useIsFocused();
   const [error, setError] = useState('');
   const profile = listing.profile;
-  const phone = listing.phone || profile?.public_phone;
-  const email = listing.email || profile?.public_email;
-  const name = listing.contact_name || profile?.display_name;
-  const socials = availableSocials(profile, listing.facebook_url);
   async function open(url: string, kind: EventKind) {
     setError('');
     try {
@@ -40,7 +36,8 @@ export function ListingSummary({ listing, publicView = false, management }: {
       <PhotoGallery key={listing.id} title={listing.title} photos={listing.photos} autoAdvance={focused} />
       {management ? (listing.description ? <Copy>{listing.description}</Copy> : null)
         : <ListingOverview listing={listing} layout="location-rent" />}
-      <ContactCard name={name} phone={phone} email={email} socials={socials} layout="split"
+      <ContactCard name={profile?.display_name} phone={profile?.public_phone} email={profile?.public_email}
+        socials={availableSocials(profile)} layout="split"
         onOpen={(url, action) => void open(url, action === 'facebook' ? 'facebook' : 'contact')} error={error} />
       <View style={styles.section}>
         <Heading accessibilityLevel={2}>Location</Heading>

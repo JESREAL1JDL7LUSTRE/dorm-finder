@@ -1,17 +1,19 @@
 import type { ExpoConfig } from 'expo/config';
 
 const config: ExpoConfig = {
-  name: 'Silong',
-  slug: 'silong-dorm-finder',
+  name: 'DormDito',
+  slug: 'dorm-finder',
+  owner: 'dorm-project',
   scheme: 'silong',
   orientation: 'portrait',
   userInterfaceStyle: 'light',
   ios: { bundleIdentifier: 'app.silong.finder' },
   android: { package: 'app.silong.finder' },
+  extra: { eas: { projectId: '4caff875-c63c-40c3-9aa1-eeabd85c53e7' } },
   plugins: [
     'expo-router',
-    ['expo-location', { locationWhenInUsePermission: 'Allow Silong to find boarding houses near you.' }],
-    ['expo-image-picker', { photosPermission: 'Allow Silong to attach photos to your listing.', microphonePermission: false, cameraPermission: false }],
+    ['expo-location', { locationWhenInUsePermission: 'Allow DormDito to find boarding houses near you.' }],
+    ['expo-image-picker', { photosPermission: 'Allow DormDito to attach photos to your listing.', microphonePermission: false, cameraPermission: false }],
     ...(process.env.GOOGLE_MAPS_ANDROID_API_KEY
       ? [['react-native-maps', { androidGoogleMapsApiKey: process.env.GOOGLE_MAPS_ANDROID_API_KEY }] as [string, object]]
       : []),

@@ -1,6 +1,8 @@
-# Silong
+# DormDito
 
-Silong is an Expo app for finding boarding houses. Visitors browse without an account. Landlords upload photos, pin the location, add public contact details, and submit listings. Admins approve listings or request changes, monitor review decisions, and view activity counts.
+DormDito is an Expo app for finding boarding houses. Visitors browse without an account. Landlords upload photos, pin the location, add public contact details, and submit listings. Admins approve listings or request changes, monitor review decisions, and view activity counts.
+
+The DormDito logo is a green map pin with a door inside the letter D. [SVG logo](apps/mobile/assets/dormdito-logo.svg) · [Original concepts](silong-logo-concepts.png)
 
 ## Run locally
 
@@ -19,7 +21,17 @@ Run `pnpm dev:web` to launch the same stack and open the app in a browser. For E
 
 Supabase’s Docker stack is configured in `supabase/config.toml`. The CLI uses Supabase’s published images and applies the SQL files in `supabase/migrations/`. Search for `dorm-finder` in Docker Desktop’s Containers view.
 
-To run Expo separately against a hosted Supabase project, copy `apps/mobile/.env.sample` to `apps/mobile/.env`, set its public connection variables, and run `pnpm --filter @dorm/mobile exec expo start`. Expo shows sample listings when started separately without connection variables. To run a production Android build with an embedded map, supply a restricted Maps SDK for Android key in `GOOGLE_MAPS_ANDROID_API_KEY` when building.
+To run Expo separately against a hosted Supabase project, copy `apps/mobile/.env.example` to `apps/mobile/.env`, set its public connection variables, and run `pnpm --filter @dorm/mobile exec expo start`. Expo shows sample listings when started separately without connection variables. To run a production Android build with an embedded map, supply a restricted Maps SDK for Android key in `GOOGLE_MAPS_ANDROID_API_KEY` when building.
+
+## Expo builds
+
+Run EAS commands from `apps/mobile`. The app is linked to [@dorm-project/dorm-finder](https://expo.dev/accounts/dorm-project/projects/dorm-finder).
+
+The Android `development` profile builds a standalone APK for testers. It uses the EAS `development` environment for the hosted test Supabase URL, publishable key, and `EXPO_PUBLIC_TEST_ACCOUNTS`. The test-account setting contains `projectUrl`, `admin`, and `landlord`, with an `email` and `password` for each role. Use credentials created only for the hosted test project because the APK includes them. Local development with `pnpm dev` and `pnpm db:seed` uses the local Supabase stack and local demo accounts.
+
+Set `GOOGLE_MAPS_ANDROID_API_KEY` in the EAS `development` environment before building Android. The key must allow the Maps SDK for Android, the app package, and the development signing certificate.
+
+The `production` profile uses the EAS `production` environment and omits the test login shortcuts. Keep Supabase client settings and developer env files out of Git.
 
 ## Provision an admin
 

@@ -7,9 +7,9 @@ insert into auth.users (id, email) values
   ('d0120000-0000-4000-8000-000000000001', 'usage-admin@example.test'),
   ('d0120000-0000-4000-8000-000000000002', 'usage-owner@example.test');
 insert into private.admins (user_id) values ('d0120000-0000-4000-8000-000000000001');
-insert into public.listings (id, owner_id, title, address, latitude, longitude, email, photo_paths, status)
+insert into public.listings (id, owner_id, title, address, latitude, longitude, photo_paths, status)
 values ('d0120000-0000-4000-8000-000000000003', 'd0120000-0000-4000-8000-000000000002',
-  'Usage test listing', 'Sampleton', 14, 121, '', '{}', 'approved');
+  'Usage test listing', 'Sampleton', 14, 121, '{}', 'approved');
 
 set local request.jwt.claim.sub = 'd0120000-0000-4000-8000-000000000001';
 create temporary table usage_before on commit drop as select public.admin_usage('7d') as report, public.admin_usage('all') as all_report;

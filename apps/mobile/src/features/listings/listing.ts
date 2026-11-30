@@ -5,7 +5,6 @@ import type { PublicProfile } from '../accounts-data';
 export type ListingInput = {
   title: string; description: string; address: string;
   latitude: number; longitude: number; monthly_rent: number | null;
-  contact_name: string; phone: string; email: string; facebook_url: string;
 };
 
 export type ListingRow = ListingInput & {
@@ -24,7 +23,6 @@ export type Draft = Omit<ListingInput, 'latitude' | 'longitude' | 'monthly_rent'
 
 export const emptyDraft: Draft = {
   title: '', description: '', address: '', latitude: '', longitude: '', monthly_rent: '',
-  contact_name: '', phone: '', email: '', facebook_url: '',
 };
 
 export function toDraft(listing: Listing): Draft {
@@ -32,7 +30,6 @@ export function toDraft(listing: Listing): Draft {
     title: listing.title, description: listing.description, address: listing.address,
     latitude: String(listing.latitude), longitude: String(listing.longitude),
     monthly_rent: listing.monthly_rent === null ? '' : String(listing.monthly_rent),
-    contact_name: listing.contact_name, phone: listing.phone, email: listing.email, facebook_url: listing.facebook_url,
   };
 }
 
@@ -66,18 +63,11 @@ export function parseDraft(draft: Draft): ListingInput {
   const address = draft.address.trim();
   const coordinates = parseCoordinates(draft.latitude, draft.longitude);
   const rent = draft.monthly_rent.trim();
-  const phone = draft.phone.trim();
-  const email = draft.email.trim();
-  const facebook = facebookLink(draft.facebook_url);
   if (title.length < 3 || address.length < 3) throw new Error('Enter a listing name and full address.');
   if (!coordinates) throw new Error('Drop a pin or enter valid latitude and longitude.');
   if (rent && (!/^\d+$/.test(rent) || Number(rent) < 1 || Number(rent) > 10000000)) throw new Error('Enter a whole monthly rent from ₱1 to ₱10,000,000.');
-  if (phone && !/^\+?[0-9 ()-]{7,28}$/.test(phone)) throw new Error('Enter a valid contact number.');
-  if (email && !/^[^\s?&@]+@[^\s?&@]+\.[^\s?&@]+$/.test(email)) throw new Error('Enter a valid contact email.');
-  if (draft.facebook_url.trim() && !facebook) throw new Error('Enter a link to a Facebook page or profile.');
   return {
     title, address, ...coordinates, description: draft.description.trim(), monthly_rent: rent ? Number(rent) : null,
-    contact_name: draft.contact_name.trim(), phone, email, facebook_url: facebook ?? '',
   };
 }
 
