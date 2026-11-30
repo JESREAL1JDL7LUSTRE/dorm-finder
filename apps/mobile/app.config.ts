@@ -11,7 +11,7 @@ const config: ExpoConfig = {
   ios: { bundleIdentifier: 'app.silong.finder' },
   android: {
     package: 'app.silong.finder',
-    versionCode: 2,
+    versionCode: 3,
     adaptiveIcon: {
       foregroundImage: './assets/dormdito-adaptive-foreground.png',
       backgroundColor: '#FFFFFF',
@@ -21,6 +21,15 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     'expo-font',
+    ['expo-build-properties', {
+      android: {
+        // WorkManager and Room create these classes through reflection.
+        extraProguardRules: [
+          '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
+          '-keep class * extends androidx.work.InputMerger { <init>(); }',
+        ].join('\n'),
+      },
+    }],
     ['expo-location', { locationWhenInUsePermission: 'Allow DormDito to find boarding houses near you.' }],
     ['expo-image-picker', { photosPermission: 'Allow DormDito to attach photos to your listing.', microphonePermission: false, cameraPermission: false }],
     ...(process.env.GOOGLE_MAPS_ANDROID_API_KEY
