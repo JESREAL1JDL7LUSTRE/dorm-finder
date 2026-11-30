@@ -7,11 +7,20 @@ const config: ExpoConfig = {
   scheme: 'silong',
   orientation: 'portrait',
   userInterfaceStyle: 'light',
+  icon: './assets/dormdito-icon.png',
   ios: { bundleIdentifier: 'app.silong.finder' },
-  android: { package: 'app.silong.finder' },
+  android: {
+    package: 'app.silong.finder',
+    versionCode: 2,
+    adaptiveIcon: {
+      foregroundImage: './assets/dormdito-adaptive-foreground.png',
+      backgroundColor: '#FFFFFF',
+    },
+  },
   extra: { eas: { projectId: '4caff875-c63c-40c3-9aa1-eeabd85c53e7' } },
   plugins: [
     'expo-router',
+    'expo-font',
     ['expo-location', { locationWhenInUsePermission: 'Allow DormDito to find boarding houses near you.' }],
     ['expo-image-picker', { photosPermission: 'Allow DormDito to attach photos to your listing.', microphonePermission: false, cameraPermission: false }],
     ...(process.env.GOOGLE_MAPS_ANDROID_API_KEY
