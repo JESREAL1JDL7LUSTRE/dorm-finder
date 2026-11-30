@@ -11,7 +11,7 @@ const config: ExpoConfig = {
   ios: { bundleIdentifier: 'app.silong.finder' },
   android: {
     package: 'app.silong.finder',
-    versionCode: 3,
+    versionCode: 4,
     adaptiveIcon: {
       foregroundImage: './assets/dormdito-adaptive-foreground.png',
       backgroundColor: '#FFFFFF',

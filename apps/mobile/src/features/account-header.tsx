@@ -1,9 +1,9 @@
-import Feather from '@expo/vector-icons/Feather';
 import { Button, Copy, Heading, Message, colors, radius, space } from '@dorm/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import DormDitoLogo from '../../assets/dormdito-logo.svg';
 import { database, errorMessage } from '../supabase';
 import { useAuth } from './auth';
 import { useRoleChrome } from './roles';
@@ -38,8 +38,8 @@ export function ScreenHeader() {
     <SafeAreaView edges={['top']} style={styles.safe}>
       <View style={styles.header}>
         <View style={styles.brand}>
-          <View style={styles.mark}><Feather name="home" size={16} color={colors.surface} /></View>
-          <Text style={styles.wordmark}>silong</Text>
+          <DormDitoLogo width={28} height={34} viewBox="56 4 196 242" aria-hidden />
+          <Text style={styles.wordmark}>DormDito</Text>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={action}
           onPress={() => {
@@ -82,7 +82,6 @@ const styles = StyleSheet.create({
   header: { maxWidth: 428, width: '100%', alignSelf: 'center', minHeight: 57, paddingHorizontal: 12,
     paddingTop: 8, paddingBottom: 5, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  mark: { width: 31, height: 31, borderRadius: 9, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   wordmark: { color: colors.ink, fontWeight: '800', fontSize: 23, letterSpacing: -1.5 },
   roleButton: { minHeight: 44, minWidth: 48, justifyContent: 'center', alignItems: 'flex-end' },
   action: { color: colors.accent, fontWeight: '700', fontSize: 13, textDecorationLine: 'underline' },
