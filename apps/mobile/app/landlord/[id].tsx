@@ -15,21 +15,22 @@ import { errorMessage } from '../../src/supabase';
 import { useResource } from '../../src/use-resource';
 
 export default function ListingEditor() {
-  return <RoleGate role="landlord"><Editor /></RoleGate>;
+  return <RoleGate role="landlord" allowPending><Editor /></RoleGate>;
 }
 
 function Editor() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const owner = useAuth().session!.user.id;
+  const { session, pending } = useAuth();
+  const owner = session!.user.id;
   const isNew = id === 'new';
   const load = useCallback(async () => {
     if (isNew) return null;
     const item = await getListing(id, 'mine', owner);
     if (!item) return null;
-    const edit = item.status === 'approved' ? await getListingEdit(id) : null;
+    const edit = item.status === 'approved' && !pending ? await getListingEdit(id) : null;
     return { item, edit };
-  }, [isNew, id, owner]);
+  }, [isNew, id, owner, pending]);
   const listing = useResource(load, { enabled: !isNew, keepData: true });
   const item = listing.data?.item;
   const edit = listing.data?.edit;
@@ -39,7 +40,7 @@ function Editor() {
   const availabilityRequest = useRef(false);
   const [localStatus, setLocalStatus] = useState<{ id: string; status: Listing['status'] }>();
   const status = localStatus?.id === id ? localStatus.status : item?.status;
-  const canEdit = item && item.status !== 'pending' && !edit?.proposal;
+  const canEdit = item && item.status !== 'pending' && !(pending && item.status === 'approved') && !edit?.proposal;
 
   async function toggleAvailability() {
     const previous = listing.data;
@@ -73,9 +74,9 @@ function Editor() {
       {item && !editing && (
         <ListingSummary listing={item} management={<>
           <ListingManagement listing={{ ...item, pendingEdit: Boolean(edit?.proposal) }} showAvailability>
-            {(item.status === 'approved' || canEdit) && (
+            {((!pending && item.status === 'approved') || canEdit) && (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
-                {item.status === 'approved' && <Button stretch label={item.is_taken ? 'Mark as available' : 'Mark as taken'}
+                {!pending && item.status === 'approved' && <Button stretch label={item.is_taken ? 'Mark as available' : 'Mark as taken'}
                   tone="secondary" busy={savingAvailability} onPress={() => void toggleAvailability()} />}
                 {canEdit && <Button stretch label="Edit listing" onPress={() => setEditing(true)} />}
               </View>

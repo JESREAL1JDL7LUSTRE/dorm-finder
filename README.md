@@ -29,7 +29,9 @@ Run EAS commands from `apps/mobile`. The app is linked to [@dorm-project/dorm-fi
 
 The Android `development` profile builds a standalone APK for testers. It uses the EAS `development` environment for the hosted test Supabase URL, publishable key, and `EXPO_PUBLIC_TEST_ACCOUNTS`. The test-account setting contains `projectUrl`, `admin`, and `landlord`, with an `email` and `password` for each role. Use credentials created only for the hosted test project because the APK includes them. Local development with `pnpm dev` and `pnpm db:seed` uses the local Supabase stack and local demo accounts.
 
-Set `GOOGLE_MAPS_ANDROID_API_KEY` in the EAS `development` environment before building Android. The key must allow the Maps SDK for Android, the app package, and the development signing certificate.
+Upload the Android Firebase configuration as a secret file variable named `GOOGLE_SERVICES_JSON` in the EAS environment for the build profile. For local Android builds, place the file at `apps/mobile/google-services.json`. The Firebase registration must match `app.dormdito.finder`.
+
+Set `GOOGLE_MAPS_ANDROID_API_KEY` in the EAS `development` environment before building Android. The key must allow the Maps SDK for Android, `app.dormdito.finder`, and the development signing certificate.
 
 The `production` profile uses the EAS `production` environment and omits the test login shortcuts. Keep Supabase client settings and developer env files out of Git.
 
@@ -41,7 +43,7 @@ Create an account in Supabase Auth using the dashboard. In the SQL editor, add i
 insert into private.admins (user_id) values ('REPLACE_WITH_AUTH_USER_UUID');
 ```
 
-Sign in through the app to open the admin dashboard. Public registration creates landlord accounts that wait for approval. In the app, open **Users**, select a landlord marked **Pending approval**, and choose **Approve account**. Landlords can check their approval status after signing in and can manage listings once approved. Configure email confirmation and delivery for a hosted environment. An approved listing stays visible while its proposed edits await review. Admins can deactivate a listing individually or suspend a landlord account to hide all its listings. The dashboard counts recorded actions over the past 30 days, including repeat opens.
+Sign in through the app to open the admin dashboard. New landlords submit one boarding house with photos and a public contact method. Admins approve that listing in **Review**, then select the landlord in **Users** and choose **Approve account**. The listing becomes public after both approvals. Configure email confirmation and delivery for a hosted environment. An approved listing stays visible while its proposed edits await review. Admins can deactivate a listing individually or suspend a landlord account to hide all its listings. The dashboard counts recorded actions over the past 30 days, including repeat opens.
 
 ## Checks
 

@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { Activity } from './listings/data';
 
 export const statusSeries = [
-  { label: 'Published', color: colors.accent },
+  { label: 'Approved', color: colors.accent },
   { label: 'In review', color: '#d69e2e' },
   { label: 'Draft', color: '#8fa69d' },
   { label: 'Deactivated', color: colors.danger },

@@ -63,13 +63,13 @@ function AccountDetail() {
 
   function confirmAccount() {
     const previous = resource.data;
-    if (!previous) return;
+    if (!previous || (previous.account.pending_approval && !previous.account.has_verified_listing)) return;
     const pending = previous.account.pending_approval;
     const active = !previous.account.active;
     const label = pending ? 'Approve' : active ? 'Reactivate' : 'Deactivate';
     setConfirmation({
       title: label + ' ' + previous.account.display_name + '?', label, danger: !active,
-      detail: pending ? 'This landlord will be able to create listings and submit them for review.'
+      detail: pending ? 'The verification listing will become public and the landlord can submit more listings.'
         : active ? 'Previously published listings will become visible unless they were individually deactivated.'
         : 'The landlord loses access to their workspace and their listings disappear from public browsing.',
       onConfirm: () => void mutate(
@@ -129,6 +129,11 @@ function AccountDetail() {
         <AccountCard account={account} profile={resource.data?.profile} busy={busy} onManage={confirmAccount}
           onOpenSocial={(url) => void Linking.openURL(url).catch(() => setFailure('Couldn’t open this social link.'))} />
       )}
+      {account?.pending_approval && !account.has_verified_listing && (
+        <Message title="Verification listing required"
+          detail={account.listings === 0 ? 'This landlord has yet to add a listing.' : 'Approve the boarding house in the Review tab before approving the account.'}
+          action={account.listings > 0 ? <Button label="Open review queue" tone="secondary" onPress={() => router.push('/admin/review')} /> : undefined} />
+      )}
       <Heading>Listings</Heading>
       {account && <AdminListingFilters label="Dorm name or place" search={text} onSearch={setText}
         availability={availability} onAvailability={setAvailability} />}
@@ -183,7 +188,7 @@ function AccountCard({ account, profile, busy, onManage, onOpenSocial }: {
         <SocialLinks items={socials} onOpen={onOpenSocial} />
         <View style={styles.manage}>
           <Button label={account.pending_approval ? 'Approve account' : account.active ? 'Deactivate' : 'Reactivate account'}
-            tone={account.active ? 'secondary' : 'primary'} disabled={busy} onPress={onManage} />
+            tone={account.active ? 'secondary' : 'primary'} disabled={busy || (account.pending_approval && !account.has_verified_listing)} onPress={onManage} />
         </View>
       </View>
     </View>

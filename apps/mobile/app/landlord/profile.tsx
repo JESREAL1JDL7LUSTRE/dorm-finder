@@ -10,12 +10,13 @@ import { Page } from '../../src/layout';
 import { useResource } from '../../src/use-resource';
 
 export default function Profile() {
-  return <RoleGate role="landlord"><LandlordProfile /></RoleGate>;
+  return <RoleGate role="landlord" allowPending><LandlordProfile /></RoleGate>;
 }
 
 function LandlordProfile() {
   const router = useRouter();
-  const user = useAuth().session!.user;
+  const { session, active, pending } = useAuth();
+  const user = session!.user;
   const load = useCallback(() => getProfile(user.id), [user.id]);
   const profile = useResource(load, { keepData: true });
   const contacts = profile.data ?? emptyProfile;
@@ -23,7 +24,7 @@ function LandlordProfile() {
   return (
     <Page narrow refresh={profile.refresh}>
       {profile.loading ? <AccountRowsSkeleton label="Loading landlord profile" count={1} profile /> :
-        <AccountRow account={{ id: user.id, role: 'landlord', active: true, pending_approval: false, email: user.email ?? '',
+        <AccountRow account={{ id: user.id, role: 'landlord', active, pending_approval: pending, has_verified_listing: false, email: user.email ?? '',
           display_name: contacts.display_name || 'Landlord account', listings: 0 }} profile />}
       {profile.error && <Message kind="error" title="Couldn’t load your profile" detail={profile.error}
         action={<Button label="Try again" tone="secondary" onPress={profile.reload} />} />}

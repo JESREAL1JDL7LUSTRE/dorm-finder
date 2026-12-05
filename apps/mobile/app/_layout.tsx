@@ -8,10 +8,14 @@ import { DropdownHost } from '../src/features/dropdown';
 import { RoleNavigation } from '../src/features/roles';
 import { ScreenHeader } from '../src/features/account-header';
 import { useAppOpenTracking } from '../src/features/use-app-open-tracking';
+import { useFirebaseScreenTracking } from '../src/features/firebase-analytics';
+import { usePushNotifications } from '../src/features/use-push-notifications';
 
 export default function RootLayout() {
   const [reduceMotion, setReduceMotion] = useState(true);
   useAppOpenTracking();
+  useFirebaseScreenTracking();
+  usePushNotifications();
 
   useEffect(() => {
     let active = true;

@@ -11,7 +11,7 @@ import { errorMessage } from '../../../src/supabase';
 import { useResource } from '../../../src/use-resource';
 
 export default function EditProfile() {
-  return <RoleGate role="landlord"><ProfileEditor /></RoleGate>;
+  return <RoleGate role="landlord" allowPending><ProfileEditor /></RoleGate>;
 }
 
 function ProfileEditor() {

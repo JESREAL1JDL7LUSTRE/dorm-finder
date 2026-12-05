@@ -94,7 +94,7 @@ function Review() {
                   disabled={busy === 'approve' || listing.loading} onPress={() => void decide(false)} />
               </View>
               <View style={styles.action}>
-                <Button stretch label={listing.data?.proposal ? 'Approve edits' : 'Approve and publish'}
+                <Button stretch label={listing.data?.proposal ? 'Approve edits' : 'Approve listing'}
                   busy={busy === 'approve'} disabled={busy === 'reject' || listing.loading} onPress={() => void decide(true)} />
               </View>
             </View>

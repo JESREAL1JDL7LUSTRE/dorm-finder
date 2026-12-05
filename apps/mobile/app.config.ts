@@ -10,7 +10,9 @@ const config: ExpoConfig = {
   icon: './assets/dormdito-icon.png',
   ios: { bundleIdentifier: 'app.silong.finder' },
   android: {
-    package: 'app.silong.finder',
+    package: 'app.dormdito.finder',
+    googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
+    permissions: ['android.permission.POST_NOTIFICATIONS'],
     versionCode: 4,
     adaptiveIcon: {
       foregroundImage: './assets/dormdito-adaptive-foreground.png',
@@ -19,6 +21,7 @@ const config: ExpoConfig = {
   },
   extra: { eas: { projectId: '4caff875-c63c-40c3-9aa1-eeabd85c53e7' } },
   plugins: [
+    '@react-native-firebase/app',
     'expo-router',
     'expo-font',
     ['expo-build-properties', {

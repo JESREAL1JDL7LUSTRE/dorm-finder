@@ -55,7 +55,7 @@ export async function updateProfile(id: string, profile: PublicProfile) {
 }
 
 export type ManagedAccount = {
-  id: string; email: string; display_name: string; role: 'admin' | 'landlord'; active: boolean; pending_approval: boolean; listings: number;
+  id: string; email: string; display_name: string; role: 'admin' | 'landlord'; active: boolean; pending_approval: boolean; has_verified_listing: boolean; listings: number;
 };
 
 export const accountsPageSize = 10;

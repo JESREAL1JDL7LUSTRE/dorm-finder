@@ -86,7 +86,7 @@ export function Message({ title, detail, kind = 'empty', action }: {
   );
 }
 
-const statusLabels = { draft: 'Draft', pending: 'In review', approved: 'Published', rejected: 'Changes requested' };
+const statusLabels = { draft: 'Draft', pending: 'In review', approved: 'Approved', rejected: 'Changes requested' };
 export type ListingStatus = keyof typeof statusLabels;
 
 export function Status({ status }: { status: ListingStatus }) {

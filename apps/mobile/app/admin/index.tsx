@@ -30,7 +30,7 @@ function Dashboard() {
         { label: 'Active accounts', value: data?.users.active },
       ]} />
       <Metrics compact loading={overview.loading} items={[
-        { label: 'Awaiting review', value: data?.awaiting }, { label: 'Published listings', value: status && (status.approved ?? 0) },
+        { label: 'Awaiting review', value: data?.awaiting }, { label: 'Approved listings', value: status && (status.approved ?? 0) },
         { label: 'Deactivated listings', value: status && (status.hidden ?? 0) },
       ]} />
       <StatusChart values={status && [status.approved ?? 0, status.pending ?? 0, (status.draft ?? 0) + (status.rejected ?? 0),

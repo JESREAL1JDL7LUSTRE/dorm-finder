@@ -79,7 +79,7 @@ export default function Account() {
     }
   }
 
-  if (auth.role) return <Redirect href={auth.role === 'admin' ? '/admin' : '/landlord/insights'} />;
+  if (auth.role) return <Redirect href={auth.role === 'admin' ? '/admin' : auth.pending ? '/landlord' : '/landlord/insights'} />;
   return (
     <Page narrow>
       <View style={styles.header}>
@@ -95,7 +95,7 @@ export default function Account() {
         <Message title="Accounts are unavailable in preview" detail="Connect Supabase to create an account or sign in." />
       ) : (
         <View style={{ gap: space.md }}>
-          {register && <Copy>Create a landlord account. An admin must approve it before you can submit listings.</Copy>}
+          {register && <Copy>Create a landlord account and submit one boarding house for verification.</Copy>}
           {!register && signInRole && <Copy>Enter the email and password for your {signInRole} account.</Copy>}
           {confirmation && <Message title="Check your email" detail="Confirm your email address, then sign in to check your admin approval status." />}
           <Field loading={checkingAccount} label="Email" value={email} keyboardType="email-address" autoCapitalize="none" autoComplete="email"

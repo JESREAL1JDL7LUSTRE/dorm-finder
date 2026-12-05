@@ -5,3 +5,5 @@ storeDir: .pnpm-store
 allowBuilds:
   supabase: true
   esbuild: true
+  '@firebase/util': false
+  protobufjs: false

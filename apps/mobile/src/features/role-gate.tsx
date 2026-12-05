@@ -7,14 +7,14 @@ import { useAuth } from './auth';
 import { BackButton } from './back-button';
 import { supabase } from '../supabase';
 
-export function RoleGate({ role, children }: { role: 'landlord' | 'admin'; children: ReactNode }) {
+export function RoleGate({ role, children, allowPending = false }: { role: 'landlord' | 'admin'; children: ReactNode; allowPending?: boolean }) {
   const auth = useAuth();
   const router = useRouter();
   const signOut = () => {
     void supabase?.auth.signOut({ scope: 'local' }).then(() => router.replace('/'));
   };
   if (!auth.loading && !auth.session) return <Redirect href="/account" />;
-  if (auth.loading || auth.role !== role || !auth.active) {
+  if (auth.loading || auth.role !== role || (!auth.active && !(allowPending && auth.pending))) {
     return (
       <Page narrow>
         <BackButton label="Back to explore" onPress={() => router.dismissTo('/')} />
@@ -22,8 +22,9 @@ export function RoleGate({ role, children }: { role: 'landlord' | 'admin'; child
         {auth.loading
           ? <Skeleton label="Checking access"><SkeletonBlock width="45%" height={18} /></Skeleton>
           : auth.pending && auth.role === role
-            ? <Message title="Pending admin approval" detail="You can browse listings while an admin reviews your landlord account."
+            ? <Message title="Pending admin approval" detail="Submit a listing for review before an admin can approve your account."
                 action={<View style={{ gap: space.xs }}>
+                  <Button label="My verification listing" onPress={() => router.dismissTo('/landlord')} />
                   <Button label="Check approval status" busy={auth.checking} onPress={auth.recheck} />
                   <Button label="Sign out" tone="secondary" onPress={signOut} />
                 </View>} />
