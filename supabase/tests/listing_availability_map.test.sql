@@ -6,6 +6,9 @@ select plan(10);
 insert into auth.users (id, email) values
   ('d1111111-1111-4111-8111-111111111111', 'availability-owner@example.test'),
   ('d2222222-2222-4222-8222-222222222222', 'availability-neighbor@example.test');
+insert into private.landlord_approvals (user_id) values
+  ('d1111111-1111-4111-8111-111111111111'),
+  ('d2222222-2222-4222-8222-222222222222');
 
 insert into public.listings (id, owner_id, title, address, latitude, longitude, updated_at, status) values
   ('d3333333-3333-4333-8333-000000000001', 'd1111111-1111-4111-8111-111111111111', 'Viewport test Cebu',

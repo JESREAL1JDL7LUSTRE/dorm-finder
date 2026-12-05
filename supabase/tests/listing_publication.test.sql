@@ -6,6 +6,9 @@ select plan(22);
 insert into auth.users (id, email) values
   ('c1111111-1111-4111-8111-111111111111', 'publication-owner@example.test'),
   ('c2222222-2222-4222-8222-222222222222', 'publication-admin@example.test');
+insert into private.landlord_approvals (user_id) values
+  ('c1111111-1111-4111-8111-111111111111'),
+  ('c2222222-2222-4222-8222-222222222222');
 insert into private.admins (user_id) values ('c2222222-2222-4222-8222-222222222222');
 insert into public.landlord_profiles (user_id, public_email)
 values ('c1111111-1111-4111-8111-111111111111', 'publication-owner@example.test');

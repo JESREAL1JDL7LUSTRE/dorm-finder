@@ -7,6 +7,10 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('d0130000-0000-4000-8000-000000000001', 'dir-admin@example.test', '{}'),
   ('d0130000-0000-4000-8000-000000000002', 'dir-owner@example.test', '{"username":"tala_keeper"}'),
   ('d0130000-0000-4000-8000-000000000003', 'ferrytower-login@example.test', '{}');
+insert into private.landlord_approvals (user_id) values
+  ('d0130000-0000-4000-8000-000000000001'),
+  ('d0130000-0000-4000-8000-000000000002'),
+  ('d0130000-0000-4000-8000-000000000003');
 insert into private.admins (user_id) values ('d0130000-0000-4000-8000-000000000001');
 insert into public.landlord_profiles (user_id, display_name) values
   ('d0130000-0000-4000-8000-000000000002', 'Nilo Directorycheck'),

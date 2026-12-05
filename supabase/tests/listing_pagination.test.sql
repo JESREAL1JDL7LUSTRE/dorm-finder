@@ -6,6 +6,9 @@ select plan(15);
 insert into auth.users (id, email) values
   ('b1111111-1111-4111-8111-111111111111', 'paging-owner@example.test'),
   ('b2222222-2222-4222-8222-222222222222', 'paging-admin@example.test');
+insert into private.landlord_approvals (user_id) values
+  ('b1111111-1111-4111-8111-111111111111'),
+  ('b2222222-2222-4222-8222-222222222222');
 insert into private.admins (user_id) values ('b2222222-2222-4222-8222-222222222222');
 
 insert into public.listings (id, owner_id, title, address, latitude, longitude, monthly_rent, status, hidden_at, updated_at)

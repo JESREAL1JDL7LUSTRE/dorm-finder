@@ -55,7 +55,7 @@ export async function updateProfile(id: string, profile: PublicProfile) {
 }
 
 export type ManagedAccount = {
-  id: string; email: string; display_name: string; role: 'admin' | 'landlord'; active: boolean; listings: number;
+  id: string; email: string; display_name: string; role: 'admin' | 'landlord'; active: boolean; pending_approval: boolean; listings: number;
 };
 
 export const accountsPageSize = 10;
@@ -72,6 +72,11 @@ export async function getAccountsPage(query: { search?: string; taken?: boolean 
 export async function getManagedAccount(id: string) {
   if (!id) return null;
   return (await getAccountsPage({ accountId: id }, 0)).items[0] ?? null;
+}
+
+export async function approveLandlord(id: string) {
+  const { error } = await database().rpc('approve_landlord', { account_id: id });
+  if (error) throw error;
 }
 
 export async function setLandlordActive(id: string, active: boolean) {

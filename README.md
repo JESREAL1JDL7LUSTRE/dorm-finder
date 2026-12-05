@@ -41,7 +41,7 @@ Create an account in Supabase Auth using the dashboard. In the SQL editor, add i
 insert into private.admins (user_id) values ('REPLACE_WITH_AUTH_USER_UUID');
 ```
 
-Sign in through the app to open the admin dashboard. Public registration creates landlord accounts. Configure email confirmation and delivery for a hosted environment. An approved listing stays visible while its proposed edits await review. Admins can deactivate a listing individually or suspend a landlord account to hide all its listings. The dashboard counts recorded actions over the past 30 days, including repeat opens.
+Sign in through the app to open the admin dashboard. Public registration creates landlord accounts that wait for approval. In the app, open **Users**, select a landlord marked **Pending approval**, and choose **Approve account**. Landlords can check their approval status after signing in and can manage listings once approved. Configure email confirmation and delivery for a hosted environment. An approved listing stays visible while its proposed edits await review. Admins can deactivate a listing individually or suspend a landlord account to hide all its listings. The dashboard counts recorded actions over the past 30 days, including repeat opens.
 
 ## Checks
 

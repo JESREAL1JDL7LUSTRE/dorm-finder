@@ -23,7 +23,7 @@ function LandlordProfile() {
   return (
     <Page narrow refresh={profile.refresh}>
       {profile.loading ? <AccountRowsSkeleton label="Loading landlord profile" count={1} profile /> :
-        <AccountRow account={{ id: user.id, role: 'landlord', active: true, email: user.email ?? '',
+        <AccountRow account={{ id: user.id, role: 'landlord', active: true, pending_approval: false, email: user.email ?? '',
           display_name: contacts.display_name || 'Landlord account', listings: 0 }} profile />}
       {profile.error && <Message kind="error" title="Couldn’t load your profile" detail={profile.error}
         action={<Button label="Try again" tone="secondary" onPress={profile.reload} />} />}

@@ -41,6 +41,7 @@ if (![admin, mara, joel].every((id) => /^[a-f0-9-]{36}$/.test(id))) throw new Er
 sql("insert into private.admins (user_id) values ('" + admin + "') on conflict do nothing;");
 sql("update auth.users set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || " +
   "jsonb_build_object('full_name', 'Ana Cruz') where id = '" + admin + "' and nullif(raw_user_meta_data->>'full_name', '') is null;");
+sql("insert into private.landlord_approvals (user_id) values ('" + mara + "'), ('" + joel + "') on conflict do nothing;");
 checked(await client.from('landlord_profiles').upsert([
   { user_id: mara, display_name: 'Mara Reyes', public_email: 'mara@example.com', public_phone: '+63 900 000 0000',
     facebook_url: 'https://www.facebook.com/marareyes.stays', instagram_url: 'https://instagram.com/marareyes.rooms',

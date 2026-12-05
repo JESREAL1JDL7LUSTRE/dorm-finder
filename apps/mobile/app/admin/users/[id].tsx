@@ -2,7 +2,7 @@ import { Button, ButtonSkeleton, Copy, Heading, Message, Skeleton, SkeletonBlock
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
-import { getManagedAccount, getProfile, setLandlordActive, type ManagedAccount, type PublicProfile } from '../../../src/features/accounts-data';
+import { approveLandlord, getManagedAccount, getProfile, setLandlordActive, type ManagedAccount, type PublicProfile } from '../../../src/features/accounts-data';
 import { BackButton } from '../../../src/features/back-button';
 import { AdminListingFilters, readListingAvailability, takenFilter } from '../../../src/features/listings/admin-listing-filters';
 import { ListingRow, ListingRowPlaceholder } from '../../../src/features/listings/browse-ui';
@@ -64,16 +64,18 @@ function AccountDetail() {
   function confirmAccount() {
     const previous = resource.data;
     if (!previous) return;
+    const pending = previous.account.pending_approval;
     const active = !previous.account.active;
-    const label = active ? 'Reactivate' : 'Deactivate';
+    const label = pending ? 'Approve' : active ? 'Reactivate' : 'Deactivate';
     setConfirmation({
       title: label + ' ' + previous.account.display_name + '?', label, danger: !active,
-      detail: active ? 'Previously published listings will become visible unless they were individually deactivated.'
+      detail: pending ? 'This landlord will be able to create listings and submit them for review.'
+        : active ? 'Previously published listings will become visible unless they were individually deactivated.'
         : 'The landlord loses access to their workspace and their listings disappear from public browsing.',
       onConfirm: () => void mutate(
-        () => resource.update({ ...previous, account: { ...previous.account, active } }),
+        () => resource.update({ ...previous, account: { ...previous.account, active, pending_approval: false } }),
         () => resource.update(previous),
-        () => setLandlordActive(id, active),
+        () => pending ? approveLandlord(id) : setLandlordActive(id, active),
         resource.reload,
       ),
     });
@@ -174,13 +176,13 @@ function AccountCard({ account, profile, busy, onManage, onOpenSocial }: {
         </View>
       </View>
       <View style={styles.accountDetails}>
-        <Text style={[styles.status, !account.active && styles.inactive]}>{account.active ? 'Active' : 'Deactivated'}</Text>
+        <Text style={[styles.status, !account.active && styles.inactive]}>{account.pending_approval ? 'Pending approval' : account.active ? 'Active' : 'Deactivated'}</Text>
         <Copy>{account.listings} {account.listings === 1 ? 'listing' : 'listings'}</Copy>
       </View>
       <View style={styles.accountActions}>
         <SocialLinks items={socials} onOpen={onOpenSocial} />
         <View style={styles.manage}>
-          <Button label={account.active ? 'Deactivate' : 'Reactivate account'}
+          <Button label={account.pending_approval ? 'Approve account' : account.active ? 'Deactivate' : 'Reactivate account'}
             tone={account.active ? 'secondary' : 'primary'} disabled={busy} onPress={onManage} />
         </View>
       </View>

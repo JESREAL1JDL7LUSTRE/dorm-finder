@@ -18,7 +18,7 @@ export function AccountRow({ account, onOpen, profile = false }: { account: Mana
       <Copy>{profile ? 'Landlord account' : account.role === 'admin' ? 'Admin'
         : 'Landlord · ' + account.listings + (account.listings === 1 ? ' listing' : ' listings')}</Copy>
     </View>
-    {!account.active && <Text style={styles.warning}>Deactivated</Text>}
+    {!account.active && <Text style={styles.warning}>{account.pending_approval ? 'Pending approval' : 'Deactivated'}</Text>}
     {account.active && (profile || account.role === 'admin') && <Text style={styles.badge}>{profile ? 'Active' : 'Admin'}</Text>}
   </>;
   return onOpen ? <Pressable accessibilityRole="button" accessibilityLabel={'Manage ' + account.display_name}

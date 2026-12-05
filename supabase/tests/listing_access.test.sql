@@ -8,6 +8,10 @@ insert into auth.users (id, email) values
   ('11111111-1111-4111-8111-111111111111', 'owner@example.test'),
   ('22222222-2222-4222-8222-222222222222', 'other@example.test'),
   ('33333333-3333-4333-8333-333333333333', 'admin@example.test');
+insert into private.landlord_approvals (user_id) values
+  ('11111111-1111-4111-8111-111111111111'),
+  ('22222222-2222-4222-8222-222222222222'),
+  ('33333333-3333-4333-8333-333333333333');
 insert into private.admins (user_id) values ('33333333-3333-4333-8333-333333333333');
 insert into storage.objects (bucket_id, name) values (
   'listing-photos', '11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/room.jpg'

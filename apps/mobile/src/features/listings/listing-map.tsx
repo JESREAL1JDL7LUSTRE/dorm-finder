@@ -37,11 +37,27 @@ export function ListingMap({ listings, onOpen, height = 390, loading = false, lo
   const insets = useSafeAreaInsets();
   const navClearance = useNavClearance();
   const searchTop = fill ? insets.top + 12 : 12;
-  const [expanded, setExpanded] = useState(false);
+  const [sheet, setSheet] = useState({ position: 0, dragStart: 0 });
+  const collapsedHeight = 150 + navClearance;
+  const dragRange = Math.max(0, frameHeight * 0.82 - collapsedHeight);
+  const expanded = sheet.position > 0;
+
+  function setExpanded(open: boolean) {
+    setSheet({ position: open ? 1 : 0, dragStart: 0 });
+  }
+
   const sheetGesture = useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponderCapture: (_, gesture) => Math.abs(gesture.dy) > 10 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
-    onPanResponderRelease: (_, gesture) => { if (Math.abs(gesture.dy) >= 28) setExpanded(gesture.dy < 0); },
-  }), []);
+    onMoveShouldSetPanResponderCapture: (_, gesture) => Math.abs(gesture.dy) > 6 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
+    onPanResponderGrant: () => setSheet(({ position }) => ({ position, dragStart: position })),
+    onPanResponderMove: (_, { dy }) => {
+      if (!fill || dragRange === 0) return;
+      setSheet(({ dragStart }) => ({ position: Math.max(0, Math.min(1, dragStart - dy / dragRange)), dragStart }));
+    },
+    onPanResponderRelease: (_, { dy }) => {
+      if (fill || Math.abs(dy) < 28) return;
+      setSheet({ position: dy < 0 ? 1 : 0, dragStart: 0 });
+    },
+  }), [fill, dragRange]);
   const results = useMemo(() => {
     const page = serverSearch ? listings : searchListings(listings, query);
     const found = page.map((listing) => ({ listing, km: position && distanceBetween(position, listing) }));
@@ -87,10 +103,10 @@ export function ListingMap({ listings, onOpen, height = 390, loading = false, lo
           </View>
         </View>
       </View>
-      <View style={[styles.sheet, fill && styles.overlaySheet, fill && { height: expanded ? frameHeight * 0.82 : 150 + navClearance }]}>
+      <View style={[styles.sheet, fill && styles.overlaySheet, fill && { height: collapsedHeight + sheet.position * dragRange }]}>
         <View {...sheetGesture.panHandlers} style={Platform.OS === 'web' ? webHandle : undefined}>
           <Pressable accessibilityRole="button" accessibilityLabel={expanded ? 'Collapse nearby places' : 'Expand nearby places'}
-            accessibilityState={{ expanded }} onPress={() => setExpanded((open) => !open)} style={styles.handle}>
+            accessibilityState={{ expanded }} onPress={() => setExpanded(!expanded)} style={styles.handle}>
             <View style={styles.grip} />
             <View style={styles.header}>
               <Heading size="card">Nearby places</Heading>

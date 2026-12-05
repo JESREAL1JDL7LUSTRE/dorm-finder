@@ -1,5 +1,6 @@
-import { Button, Heading, Message, Skeleton, SkeletonBlock } from '@dorm/ui';
+import { Button, Heading, Message, Skeleton, SkeletonBlock, space } from '@dorm/ui';
 import { Redirect, useRouter } from 'expo-router';
+import { View } from 'react-native';
 import type { ReactNode } from 'react';
 import { Page } from '../layout';
 import { useAuth } from './auth';
@@ -9,6 +10,9 @@ import { supabase } from '../supabase';
 export function RoleGate({ role, children }: { role: 'landlord' | 'admin'; children: ReactNode }) {
   const auth = useAuth();
   const router = useRouter();
+  const signOut = () => {
+    void supabase?.auth.signOut({ scope: 'local' }).then(() => router.replace('/'));
+  };
   if (!auth.loading && !auth.session) return <Redirect href="/account" />;
   if (auth.loading || auth.role !== role || !auth.active) {
     return (
@@ -17,11 +21,15 @@ export function RoleGate({ role, children }: { role: 'landlord' | 'admin'; child
         <Heading size="hero">Account access</Heading>
         {auth.loading
           ? <Skeleton label="Checking access"><SkeletonBlock width="45%" height={18} /></Skeleton>
-          : <Message kind="error" title={auth.error ? 'Couldn’t check your account' : auth.role === role
-            ? 'This account is deactivated' : 'This page needs a different account'}
-            detail={auth.error || undefined} action={<Button label="Sign out" onPress={() => {
-              void supabase?.auth.signOut({ scope: 'local' }).then(() => router.replace('/'));
-            }} />} />}
+          : auth.pending && auth.role === role
+            ? <Message title="Pending admin approval" detail="You can browse listings while an admin reviews your landlord account."
+                action={<View style={{ gap: space.xs }}>
+                  <Button label="Check approval status" busy={auth.checking} onPress={auth.recheck} />
+                  <Button label="Sign out" tone="secondary" onPress={signOut} />
+                </View>} />
+            : <Message kind="error" title={auth.error ? 'Couldn’t check your account' : auth.role === role
+              ? 'This account is deactivated' : 'This page needs a different account'}
+              detail={auth.error || undefined} action={<Button label="Sign out" onPress={signOut} />} />}
       </Page>
     );
   }
