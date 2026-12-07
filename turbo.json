@@ -1,6 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalPassThroughEnv": ["EXPO_PUBLIC_SUPABASE_URL", "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "GOOGLE_MAPS_ANDROID_API_KEY"],
+  "globalPassThroughEnv": ["EXPO_PUBLIC_SUPABASE_URL", "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "EXPO_PUBLIC_PRIVACY_OPERATOR", "GOOGLE_MAPS_ANDROID_API_KEY"],
   "tasks": {
     "//#db:start": { "cache": false },
     "dev": { "dependsOn": ["//#db:start"], "cache": false, "persistent": true },

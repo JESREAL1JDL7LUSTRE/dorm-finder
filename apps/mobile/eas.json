@@ -6,12 +6,15 @@
     "development": {
       "distribution": "internal",
       "environment": "development",
-      "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_HOSTED_TEST_BUILD": "1" }
+      "android": { "buildType": "apk" }
+    },
+    "dev-client": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development"
     },
     "production": {
-      "environment": "production",
-      "env": { "EXPO_PUBLIC_HOSTED_TEST_BUILD": "0" }
+      "environment": "production"
     }
   }
 }

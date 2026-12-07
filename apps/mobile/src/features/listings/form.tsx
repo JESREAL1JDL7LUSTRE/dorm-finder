@@ -2,9 +2,10 @@ import { Button, Copy, Field, Heading, Message, Status, colors, radius, space } 
 import { randomUUID } from 'expo-crypto';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import Feather from '@expo/vector-icons/Feather';
 import { errorMessage } from '../../supabase';
-import { removePhotos, saveListing, submitListing, submitListingRevision, uploadPhoto } from './data';
+import { acceptListingRules, removePhotos, saveListing, submitListing, submitListingRevision, uploadPhoto } from './data';
 import { emptyDraft, parseCoordinates, parseDraft, toDraft, type Draft, type Listing } from './listing';
 import LocationMap, { type Coordinates } from './location-map';
 import { choosePhotos, maxPhotos, photoBytes, type SelectedPhoto } from './photos';
@@ -26,6 +27,7 @@ export function ListingForm({ owner, listing, onStatusChange }: {
   const mounted = useRef(false);
   const [busy, setBusy] = useState<'save' | 'submit' | 'photos'>();
   const [error, setError] = useState('');
+  const [rulesAccepted, setRulesAccepted] = useState(false);
   const point = parseCoordinates(draft.latitude, draft.longitude) ?? undefined;
   useEffect(() => {
     mounted.current = true;
@@ -43,7 +45,7 @@ export function ListingForm({ owner, listing, onStatusChange }: {
   }
 
   async function pick() {
-    if (busyRef.current) return;
+    if (busyRef.current || !rulesAccepted) return;
     busyRef.current = true;
     setBusy('photos');
     setError('');
@@ -59,7 +61,7 @@ export function ListingForm({ owner, listing, onStatusChange }: {
   }
 
   async function save(submit: boolean) {
-    if (busyRef.current) return;
+    if (busyRef.current || !rulesAccepted) return;
     busyRef.current = true;
     setError('');
     const uploads: string[] = [];
@@ -67,6 +69,7 @@ export function ListingForm({ owner, listing, onStatusChange }: {
       const data = parseDraft(draft);
       if (submit && !photos.length) throw new Error('Add at least one photo before submitting.');
       setBusy(submit ? 'submit' : 'save');
+      await acceptListingRules();
       if (submit) onStatusChange?.('pending');
       for (const photo of photos) {
         if (!photo.asset) continue;
@@ -120,6 +123,12 @@ export function ListingForm({ owner, listing, onStatusChange }: {
       </View>
       <Heading accessibilityLevel={2}>Photos</Heading>
       <Copy>Add up to six photos. The first photo is shown on Explore.</Copy>
+      <Button label="Read listing rules" tone="plain" onPress={() => router.push('/listing-rules')} disabled={Boolean(busy)} />
+      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: rulesAccepted, disabled: Boolean(busy) }}
+        disabled={Boolean(busy)} onPress={() => setRulesAccepted(!rulesAccepted)} style={styles.agreement}>
+        <Feather name={rulesAccepted ? 'check-square' : 'square'} size={20} color={colors.accent} aria-hidden />
+        <View style={styles.column}><Copy>I accept the listing rules</Copy></View>
+      </Pressable>
       {photos.length > 0 && (
         <View style={styles.horizontal}>
           {photos.map(({ path, uri }, index) => (
@@ -132,7 +141,7 @@ export function ListingForm({ owner, listing, onStatusChange }: {
           ))}
         </View>
       )}
-      <Button label="Add photos" tone="secondary" busy={busy === 'photos'} disabled={Boolean(busy) || photos.length >= maxPhotos}
+      <Button label="Add photos" tone="secondary" busy={busy === 'photos'} disabled={Boolean(busy) || !rulesAccepted || photos.length >= maxPhotos}
         onPress={() => void pick()} />
       {error ? <Message title="Couldn’t save listing" detail={error} kind="error" /> : null}
       {busy === 'submit' && (
@@ -142,15 +151,16 @@ export function ListingForm({ owner, listing, onStatusChange }: {
         </View>
       )}
       <Button label={busy === 'submit' ? 'Submitting…' : isRevision ? 'Save and submit edits' : 'Submit for review'}
-        disabled={Boolean(busy)} onPress={() => void save(true)} />
+        disabled={Boolean(busy) || !rulesAccepted} onPress={() => void save(true)} />
       {!isRevision && <Button label={busy === 'save' ? 'Saving draft…' : 'Save draft'} tone="secondary"
-        disabled={Boolean(busy)} onPress={() => void save(false)} />}
+        disabled={Boolean(busy) || !rulesAccepted} onPress={() => void save(false)} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   form: { gap: space.md },
+  agreement: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: space.sm },
   horizontal: { gap: space.sm, flexWrap: 'wrap', flexDirection: 'row' },
   column: { flex: 1, minWidth: 125 },
   thumbnailGroup: { width: 142, backgroundColor: colors.surface, borderRadius: radius.control, overflow: 'hidden' },

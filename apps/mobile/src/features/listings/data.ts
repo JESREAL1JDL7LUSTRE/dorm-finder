@@ -5,6 +5,7 @@ import { isFeatured } from './featured';
 import { searchListings, type Listing, type ListingInput, type ListingRow } from './listing';
 import { distanceBetween, inMapBounds, type Coordinates, type MapBounds } from './map-pins';
 import { getProfile } from '../accounts-data';
+import { canTrackUsage } from '../privacy-preferences';
 
 const bucket = 'listing-photos';
 export type EventKind = 'view' | 'contact' | 'map' | 'facebook';
@@ -14,6 +15,7 @@ export type ListingQuery = {
   scope: 'public'; search?: string; budget?: Budget; order?: ListingOrder; origin?: Coordinates;
   collection?: 'featured' | 'recent';
   bounds?: MapBounds;
+  blockedOwners?: string[];
 }
   | { scope: 'mine'; ownerId: string }
   | { scope: 'managed'; ownerId: string; search: string; taken: boolean | null }
@@ -66,21 +68,33 @@ export async function getListingPage(query: ListingQuery, offset: number): Promi
     })
     : query.scope === 'review'
       ? client.rpc('review_listing_page', { p_offset: offset })
-      : client.rpc('browse_listing_page', {
-        p_offset: offset, p_search: query.search ?? '', p_order: query.order ?? 'latest',
-        p_min_rent: query.budget?.min ?? null, p_max_rent: query.budget?.max ?? null,
-        p_latitude: query.origin?.latitude ?? null, p_longitude: query.origin?.longitude ?? null,
-        p_collection: query.collection ?? 'all', p_bounds: query.bounds ?? null,
-      }));
+      : browseListings(client, query, offset));
   if (error) throw error;
   const page = data as ServerPage;
   return { items: await withPhotos(page.items, true), hasMore: page.has_more };
 }
 
-function demoPage({ search, budget, order, origin, collection, bounds }: Extract<ListingQuery, { scope: 'public' }>, offset: number): ListingPage {
+async function browseListings(client: ReturnType<typeof database>, query: Extract<ListingQuery, { scope: 'public' }>, offset: number) {
+  const params = {
+    p_offset: offset, p_search: query.search ?? '', p_order: query.order ?? 'latest',
+    p_min_rent: query.budget?.min ?? null, p_max_rent: query.budget?.max ?? null,
+    p_latitude: query.origin ? Number(query.origin.latitude.toFixed(3)) : null,
+    p_longitude: query.origin ? Number(query.origin.longitude.toFixed(3)) : null,
+    p_collection: query.collection ?? 'all', p_bounds: query.bounds ?? null,
+  };
+  if (query.blockedOwners?.length) {
+    const result = await client.rpc('browse_listing_page', { ...params, p_blocked_owners: query.blockedOwners });
+    if (result.error?.code !== 'PGRST202') return result;
+    // shortcut: hide blocked landlords after paging on the older schema, remove after the hosted migration.
+  }
+  return client.rpc('browse_listing_page', params);
+}
+
+function demoPage({ search, budget, order, origin, collection, bounds, blockedOwners }: Extract<ListingQuery, { scope: 'public' }>, offset: number): ListingPage {
   const now = Date.now();
   const recentStart = now - 7 * 24 * 60 * 60 * 1000;
   const matches = searchListings(demoListings, search ?? '').filter((listing) => {
+    if (listing.owner_id && blockedOwners?.includes(listing.owner_id)) return false;
     if (!matchesBudget(listing.monthly_rent, budget ?? {}) || (bounds && !inMapBounds(listing, bounds))) return false;
     if (collection === 'featured') return isFeatured(listing, now);
     if (collection === 'recent') {
@@ -166,12 +180,18 @@ export async function removePhotos(paths: string[]) {
   if (paths.length) await database().storage.from(bucket).remove(paths);
 }
 
+export async function acceptListingRules() {
+  const { error } = await database().rpc('accept_listing_rules');
+  if (error) throw error;
+}
+
 export async function submitListing(id: string) {
   const { error } = await database().rpc('submit_listing', { listing_id: id });
   if (error) throw error;
 }
 
 export async function recordListingEvent(id: string, kind: EventKind) {
+  if (!canTrackUsage()) return;
   // Analytics must never block opening a listing or its external actions.
   try {
     await supabase?.rpc('record_listing_event', { listing_id: id, event_kind: kind });

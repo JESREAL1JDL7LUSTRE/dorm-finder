@@ -17,7 +17,7 @@ export function ScreenHeader() {
   const [error, setError] = useState('');
   if (!chrome?.showsHeader) return null;
   const { group } = chrome;
-  const action = session ? 'Sign out' : 'Sign in';
+  const action = session ? 'Account' : 'Sign in';
 
   async function signOut() {
     setBusy(true);
@@ -41,23 +41,22 @@ export function ScreenHeader() {
           <DormDitoLogo width={28} height={34} viewBox="56 4 196 242" aria-hidden />
           <Text style={styles.wordmark}>DormDito</Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={action}
-          onPress={() => {
-            if (session) { setError(''); setMenu(true); return; }
-            router.push('/account');
-          }} style={styles.roleButton}>
+        <Pressable accessibilityRole="button" accessibilityLabel={action} onPress={() => {
+          if (session) { setError(''); setMenu(true); return; }
+          router.push('/account');
+        }} style={styles.roleButton}>
           <Text style={styles.action}>{action}</Text>
         </Pressable>
       </View>
       {menu && (
         <Modal transparent animationType="none" onRequestClose={() => { if (!busy) setMenu(false); }}>
           <View style={styles.overlay}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Close sign-out confirmation" onPress={() => {
+            <Pressable accessibilityRole="button" accessibilityLabel="Close account menu" onPress={() => {
               if (!busy) setMenu(false);
             }}
               style={StyleSheet.absoluteFill} />
             <View accessibilityViewIsModal style={styles.menu}>
-              <Heading size="card">Are you sure you want to sign out?</Heading>
+              <Heading size="card">Your account</Heading>
               {group !== 'guest' && <Copy>You can explore public listings and stay signed in.</Copy>}
               <Button label="Sign out" busy={busy} onPress={() => void signOut()} />
               {group !== 'guest' ? (
@@ -67,6 +66,8 @@ export function ScreenHeader() {
                 <Button label="Return to dashboard" tone="secondary" disabled={busy}
                   onPress={() => { setMenu(false); router.replace(role === 'admin' ? '/admin' : '/landlord/insights'); }} />
               ) : null}
+              <Button label="Privacy notice" tone="plain" disabled={busy}
+                onPress={() => { setMenu(false); router.push('/privacy'); }} />
               <Button label="Cancel" tone="plain" disabled={busy} onPress={() => setMenu(false)} />
               {error ? <Message kind="error" title="Couldn’t sign out" detail={error} /> : null}
             </View>

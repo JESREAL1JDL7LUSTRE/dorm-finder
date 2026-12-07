@@ -56,6 +56,7 @@ function LandlordProfile() {
           <Button stretch label="Edit profile" tone="secondary" onPress={() => router.push('/landlord/profile/edit')} />
         </View>
       </View>
+      <Button label="Delete my account" tone="plain" onPress={() => router.push('/delete-account')} />
     </Page>
   );
 }

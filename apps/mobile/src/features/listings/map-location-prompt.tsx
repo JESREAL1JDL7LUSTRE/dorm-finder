@@ -7,7 +7,7 @@ export function MapLocationPrompt({ onLocate, onBrowse }: { onLocate: () => void
       <View style={styles.overlay}>
         <View style={styles.dialog} accessibilityViewIsModal>
           <Heading size="card">Start near you?</Heading>
-          <Copy>Share your location to center the map and show nearby boarding houses first.</Copy>
+          <Copy>Use your location to center the map. DormDito sends an approximate location to its server to sort nearby boarding houses.</Copy>
           <Button label="Use my location" onPress={onLocate} />
           <Button label="Browse map" tone="secondary" onPress={onBrowse} />
         </View>

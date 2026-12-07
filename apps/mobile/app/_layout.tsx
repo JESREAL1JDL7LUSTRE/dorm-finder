@@ -8,16 +8,15 @@ import { DropdownHost } from '../src/features/dropdown';
 import { RoleNavigation } from '../src/features/roles';
 import { ScreenHeader } from '../src/features/account-header';
 import { useAppOpenTracking } from '../src/features/use-app-open-tracking';
-import { useFirebaseScreenTracking } from '../src/features/firebase-analytics';
-import { usePushNotifications } from '../src/features/use-push-notifications';
+import { loadPrivacyPreferences } from '../src/features/privacy-preferences';
+import { UsageConsentPrompt } from '../src/features/usage-consent-prompt';
 
 export default function RootLayout() {
   const [reduceMotion, setReduceMotion] = useState(true);
   useAppOpenTracking();
-  useFirebaseScreenTracking();
-  usePushNotifications();
 
   useEffect(() => {
+    void loadPrivacyPreferences();
     let active = true;
     void AccessibilityInfo.isReduceMotionEnabled().then((value) => {
       if (active) setReduceMotion(value);
@@ -34,6 +33,7 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas },
           animation: reduceMotion ? 'none' : 'fade' }} />
         <RoleNavigation />
+        <UsageConsentPrompt />
       </DropdownHost>
     </AuthProvider>
   );

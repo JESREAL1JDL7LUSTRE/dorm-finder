@@ -1,4 +1,5 @@
 import { Button, Message } from '@dorm/ui';
+import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Metrics, StatusChart, TopAreas } from '../../src/features/analytics-ui';
 import { getOverview } from '../../src/features/listings/data';
@@ -13,6 +14,7 @@ export default function Admin() {
 }
 
 function Dashboard() {
+  const router = useRouter();
   const overview = useResource(getOverview, { keepData: true });
   const [range, setRange] = useState<UsageRange>('30d');
   const loadUsage = useCallback(() => getUsageReport(range), [range]);
@@ -22,6 +24,7 @@ function Dashboard() {
   return (
     <Page narrow refresh={{ refreshing: overview.refresh.refreshing || usage.refresh.refreshing,
       onRefresh: () => { overview.refresh.onRefresh(); usage.refresh.onRefresh(); } }}>
+      <Button label="Listing reports" tone="secondary" onPress={() => router.push('/admin/reports')} />
       <UsageChart range={range} onRange={setRange} report={usage.data} loading={usage.loading} error={usage.error} onRetry={usage.reload} />
       {overview.error && <Message kind="error" title="Couldn’t load analytics" detail={overview.error}
         action={<Button label="Try again" tone="secondary" onPress={overview.reload} />} />}

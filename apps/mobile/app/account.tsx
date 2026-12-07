@@ -4,24 +4,17 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useAuth } from '../src/features/auth';
 import { BackButton } from '../src/features/back-button';
-import { readHostedTestAccounts, type TestRole } from '../src/features/hosted-test-accounts';
 import { Page } from '../src/layout';
 import { errorMessage, supabase } from '../src/supabase';
 
 const backend = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const hostedDevelopment = __DEV__ && Boolean(backend?.startsWith('https://'));
-const hostedTestAccounts = hostedDevelopment || process.env.EXPO_PUBLIC_HOSTED_TEST_BUILD === '1'
-  ? readHostedTestAccounts(backend, process.env.EXPO_PUBLIC_TEST_ACCOUNTS)
-  : null;
+type DemoRole = 'admin' | 'landlord';
 const loadLocalDemoAccount = __DEV__ && /^http:\/\/(localhost|127\.0\.0\.1):54321\/?$/.test(backend ?? '')
-  ? async (role: TestRole) => {
+  ? async (role: DemoRole) => {
     const { default: accounts } = await import('../src/demo-accounts.json');
     return { email: accounts[role], password: accounts.password };
   }
   : undefined;
-const loadDemoAccount = hostedTestAccounts
-  ? (role: TestRole) => Promise.resolve(hostedTestAccounts[role])
-  : loadLocalDemoAccount;
 
 export default function Account() {
   const auth = useAuth();
@@ -33,7 +26,6 @@ export default function Account() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [confirmation, setConfirmation] = useState(false);
-  const [signInRole, setSignInRole] = useState<TestRole>();
 
   async function submit() {
     if (!supabase || busy || auth.loading || auth.session) return;
@@ -59,21 +51,15 @@ export default function Account() {
     }
   }
 
-  async function signInDemo(role: TestRole) {
-    if (!supabase || busy || auth.loading || auth.session) return;
-    if (!loadDemoAccount) {
-      setSignInRole(role);
-      setError('');
-      setConfirmation(false);
-      return;
-    }
+  async function signInDemo(role: DemoRole) {
+    if (!supabase || !loadLocalDemoAccount || busy || auth.loading || auth.session) return;
     setBusy(true);
     setError('');
     try {
-      const result = await supabase.auth.signInWithPassword(await loadDemoAccount(role));
+      const result = await supabase.auth.signInWithPassword(await loadLocalDemoAccount(role));
       if (result.error) throw result.error;
     } catch (cause) {
-      setError(errorMessage(cause) + (hostedTestAccounts ? '' : ' Run pnpm db:seed to set up the local demo accounts.'));
+      setError(errorMessage(cause) + ' Run pnpm db:seed to set up the local demo accounts.');
     } finally {
       setBusy(false);
     }
@@ -86,7 +72,7 @@ export default function Account() {
         <View style={styles.back}>
           <BackButton label="Back to explore" onPress={() => router.dismissTo('/')} />
         </View>
-        <Heading accessibilityLevel={1}>{register ? 'Post your dorm' : signInRole ? 'Sign in as ' + signInRole : 'Sign in'}</Heading>
+        <Heading accessibilityLevel={1}>{register ? 'Post your dorm' : 'Sign in'}</Heading>
       </View>
       {auth.error ? (
         <Message kind="error" title="Couldn’t check your account" detail={auth.error}
@@ -96,7 +82,6 @@ export default function Account() {
       ) : (
         <View style={{ gap: space.md }}>
           {register && <Copy>Create a landlord account and submit one boarding house for verification.</Copy>}
-          {!register && signInRole && <Copy>Enter the email and password for your {signInRole} account.</Copy>}
           {confirmation && <Message title="Check your email" detail="Confirm your email address, then sign in to check your admin approval status." />}
           <Field loading={checkingAccount} label="Email" value={email} keyboardType="email-address" autoCapitalize="none" autoComplete="email"
             onChangeText={setEmail} editable={!busy && !auth.loading} />
@@ -104,18 +89,19 @@ export default function Account() {
             onChangeText={setPassword} onSubmitEditing={() => void submit()} editable={!busy && !auth.loading} />
           {error ? <Message title={error} kind="error" /> : null}
           <Button label={register ? 'Create account' : 'Sign in'} busy={busy} disabled={checkingAccount} onPress={() => void submit()} />
-          {(loadDemoAccount || hostedDevelopment) && !register && (
+          {loadLocalDemoAccount && !register && (
             <View style={{ gap: space.xs }}>
-              <Heading size="card">{hostedTestAccounts ? 'Test accounts' : hostedDevelopment ? 'Account sign-in' : 'Local demo accounts'}</Heading>
+              <Heading size="card">Local demo accounts</Heading>
               <Button label="Login as admin" tone="secondary" disabled={busy || auth.loading} onPress={() => void signInDemo('admin')} />
               <Button label="Login as landlord" tone="secondary" disabled={busy || auth.loading} onPress={() => void signInDemo('landlord')} />
               <Button label="Continue as guest" tone="plain" disabled={busy} onPress={() => router.dismissTo('/')} />
             </View>
           )}
           <Button label={register ? 'Already have an account? Sign in' : 'Post your dorm'} tone="secondary"
-            disabled={busy || auth.loading} onPress={() => { setRegister(!register); setSignInRole(undefined); setError(''); setConfirmation(false); }} />
+            disabled={busy || auth.loading} onPress={() => { setRegister(!register); setError(''); setConfirmation(false); }} />
         </View>
       )}
+      <Button label="Privacy notice" tone="plain" onPress={() => router.push('/privacy')} />
     </Page>
   );
 }

@@ -65,7 +65,7 @@ function ProfileForm({ owner, saved, loading, onSaved }: {
     <>
       <View style={styles.panel}>
         <Heading size="card">Public contact details</Heading>
-        <Copy>These details appear on your published listings.</Copy>
+        <Copy>These details appear on your published listings. Share only contact details you have permission to publish.</Copy>
         <Field loading={loading} label="Display name" value={draft.display_name} maxLength={100}
           onChangeText={change('display_name')} editable={!busy} />
         <Field loading={loading} label="Public email" value={draft.public_email} autoCapitalize="none" keyboardType="email-address"

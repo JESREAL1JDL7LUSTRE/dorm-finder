@@ -21,7 +21,7 @@ export default function ManagedListing() {
 
 function Detail() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, source } = useLocalSearchParams<{ id: string; source?: string }>();
   const load = useCallback(() => getListing(id, 'admin'), [id]);
   const listing = useResource(load, { keepData: true });
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
@@ -65,7 +65,8 @@ function Detail() {
 
   return (
     <Page narrow refresh={busy ? undefined : listing.refresh}>
-      <BackButton label="Back to landlord account" onPress={() => router.canGoBack() ? router.back() : router.replace('/admin/users')} />
+      <BackButton label={source === 'reports' ? 'Back to listing reports' : 'Back to landlord account'}
+        onPress={() => router.canGoBack() ? router.back() : router.replace(source === 'reports' ? '/admin/reports' : '/admin/users')} />
       {listing.loading && <ListingSummarySkeleton label="Loading listing" managed />}
       {listing.error && <Message kind="error" title="Couldn’t load listing" detail={listing.error}
         action={<Button label="Try again" tone="secondary" onPress={listing.reload} />} />}

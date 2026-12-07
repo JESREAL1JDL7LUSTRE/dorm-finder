@@ -10,6 +10,7 @@ insert into private.admins (user_id) values ('e0160000-0000-4000-8000-0000000000
 
 set local role authenticated;
 set local request.jwt.claim.sub = 'e0160000-0000-4000-8000-000000000002';
+do $$ begin perform public.accept_listing_rules(); end $$;
 select is(public.account_access_status(), 'pending', 'New landlord starts pending');
 select is(public.account_is_active(), false, 'Pending landlord lacks full workspace access');
 select lives_ok($$

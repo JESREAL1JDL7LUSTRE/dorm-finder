@@ -19,6 +19,7 @@ insert into storage.objects (bucket_id, name) values (
 
 set local role authenticated;
 set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+do $$ begin perform public.accept_listing_rules(); end $$;
 select is(public.is_admin(), false, 'Public signups have no admin role');
 select lives_ok($$
   insert into public.listings (id, title, address, latitude, longitude, photo_paths)

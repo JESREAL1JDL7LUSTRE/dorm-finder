@@ -3,7 +3,6 @@ import { Button, Field, Heading, Message, colors, radius, space } from '@dorm/ui
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
-import { trackDiscovery } from '../src/features/firebase-analytics';
 import { ListingRow, ListingRowsSkeleton } from '../src/features/listings/browse-ui';
 import { BudgetField } from '../src/features/listings/budget-field';
 import type { Budget } from '../src/features/listings/budget';
@@ -32,12 +31,11 @@ export default function Search() {
   const typedTerm = query.trim().toLowerCase();
   const suggestions = typing && typedTerm ? history.recent.filter((term) => term.toLowerCase().includes(typedTerm)) : [];
 
-  function submit(term: string, source: 'keyboard' | 'recent') {
+  function submit(term: string) {
     setQuery(term);
     setTyping(false);
     history.remember(term);
     Keyboard.dismiss();
-    if (term.trim()) trackDiscovery('search_submitted', { source });
   }
 
   return (
@@ -49,13 +47,13 @@ export default function Search() {
           clearTimeout(blurTimer.current);
           blurTimer.current = setTimeout(() => setTyping(false), 150);
         }}
-        maxLength={searchMaxLength} onSubmitEditing={() => submit(query, 'keyboard')}
+        maxLength={searchMaxLength} onSubmitEditing={() => submit(query)}
         leadingIcon={<Feather name="search" size={15} color={colors.muted} aria-hidden />} />
       {suggestions.length > 0 && (
         <View style={styles.suggestions}>
           {suggestions.map((term) => (
             <Pressable key={term} accessibilityRole="button" accessibilityLabel={'Search for ' + term}
-              onPress={() => submit(term, 'recent')} style={({ pressed }) => [styles.term, pressed && styles.pressed]}>
+              onPress={() => submit(term)} style={({ pressed }) => [styles.term, pressed && styles.pressed]}>
               <Feather name="clock" size={14} color={colors.muted} aria-hidden />
               <Text style={styles.termText}>{term}</Text>
             </Pressable>
@@ -63,15 +61,8 @@ export default function Search() {
         </View>
       )}
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <BudgetField value={budget} onChange={(value) => {
-          setBudget(value);
-          trackDiscovery('budget_filter_changed', { enabled: value.min !== undefined || value.max !== undefined });
-        }} />
-        <SelectField label="Sort by" value={order} options={orders} onChange={(value) => {
-          if (value === order) return;
-          setOrder(value);
-          trackDiscovery('listing_sort_changed', { order: value });
-        }} />
+        <BudgetField value={budget} onChange={setBudget} />
+        <SelectField label="Sort by" value={order} options={orders} onChange={setOrder} />
       </View>
       <View style={{ gap: 9 }}>
         <Heading size="card">Search results</Heading>

@@ -1,5 +1,9 @@
 {
   "react-native": {
-    "google_analytics_automatic_screen_reporting_enabled": false
+    "app_data_collection_default_enabled": false,
+    "analytics_collection_deactivated": true,
+    "analytics_auto_collection_enabled": false,
+    "google_analytics_automatic_screen_reporting_enabled": false,
+    "messaging_auto_init_enabled": false
   }
 }

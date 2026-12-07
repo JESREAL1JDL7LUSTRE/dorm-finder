@@ -1,3 +1,5 @@
+begin;
+
 lock table public.listings, private.listing_revisions in access exclusive mode;
 
 -- Preserve any legacy contacts that a landlord has not published on their profile.
@@ -97,3 +99,5 @@ begin
   values (listing_id, auth.uid(), decision, feedback, is_revision);
 end;
 $$;
+
+commit;

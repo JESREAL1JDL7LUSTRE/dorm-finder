@@ -5,9 +5,9 @@ import { usageRanges, type UsageMetric, type UsageRange, type UsageReport } from
 import { UsageLine } from './usage-line';
 
 const metrics: Record<UsageMetric, { label: string; description: string }> = {
-  app_opens: { label: 'App opens', description: 'Counts app launches and returns to the foreground.' },
-  active_devices: { label: 'Active devices', description: 'Counts distinct app installs and browser profiles that opened the app in this range.' },
-  listing_views: { label: 'Listing views', description: 'Counts opens of published listing details, including repeat views.' },
+  app_opens: { label: 'App opens', description: 'Counts launches and returns to the foreground from people sharing usage statistics.' },
+  active_devices: { label: 'Active devices', description: 'Counts opted-in app installs and browser profiles active in this range.' },
+  listing_views: { label: 'Listing views', description: 'Counts opens of published listing details from people sharing usage statistics.' },
 };
 const metricKeys: UsageMetric[] = ['app_opens', 'active_devices', 'listing_views'];
 
@@ -40,9 +40,9 @@ export function UsageChart({ range, onRange, report, loading, error, onRetry }: 
       <View style={styles.ranges}>
         {usageRanges.map((value) => (
           <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: range === value }}
-            accessibilityLabel={value === 'all' ? 'All time' : value === '24h' ? 'Last 24 hours' : 'Last ' + value.slice(0, -1) + ' days'}
+            accessibilityLabel={value === 'all' ? 'All retained activity' : value === '24h' ? 'Last 24 hours' : 'Last ' + value.slice(0, -1) + ' days'}
             onPress={() => onRange(value)} style={styles.range}>
-            <Text style={[styles.rangeText, range === value && styles.selectedRange]}>{value.toUpperCase()}</Text>
+            <Text style={[styles.rangeText, range === value && styles.selectedRange]}>{value === 'all' ? 'Retained' : value.toUpperCase()}</Text>
           </Pressable>
         ))}
       </View>
